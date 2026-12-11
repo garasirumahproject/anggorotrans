@@ -5,6 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf8ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>Beranda - Anggoro Trans</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -900,19 +904,19 @@
     </main>
 
     <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi utama">
-      <a class="nav-item active" id="home-link" aria-current="page" href="?page=beranda">
+      <a class="nav-item active" id="home-link" aria-current="page" href="beranda.html">
         <span class="material-symbols-outlined" aria-hidden="true">home</span>
         <span>Beranda</span>
       </a>
-      <a class="nav-item" id="armada-link" href="?page=tambah_armada">
+      <a class="nav-item" id="armada-link" href="tambah_armada.html">
         <span class="material-symbols-outlined" aria-hidden="true">directions_bus</span>
         <span>Armada</span>
       </a>
-      <a class="nav-item" id="user-link" href="?page=tambah_user">
+      <a class="nav-item" id="user-link" href="tambah_user.html">
         <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
         <span>User</span>
       </a>
-      <a class="nav-item" id="orders-link" href="?page=pesanan">
+      <a class="nav-item" id="orders-link" href="pesanan.html">
         <span class="material-symbols-outlined" aria-hidden="true">book_online</span>
         <span>Pesanan</span>
       </a>
@@ -1045,6 +1049,7 @@
     </div>
   </template>
 
+  <script src="config.js"></script>
   <script>
     (function () {
       var fleetGrid = document.getElementById('fleet-grid');
@@ -1057,7 +1062,6 @@
       var agendaModal = document.getElementById('agenda-booking-modal');
       var activeAgendaTrigger = null;
       var toastTimer;
-      var appUrl = '';
       var dashboardData;
       var dashboardReady = false;
       var busImageUrl = 'https://lh3.googleusercontent.com/aida-public/AB6AXuAG-MM0dg_cdmMRfpJXaioAlgn54b1UJdc5phrJc4_JouEFttEmGu9cWo-KgXkzTwNEH0QylfvXBojA_dhZpWXWKdfgyHv4UQZ41emYwbW0M9ZPFNV_IfvvmvvYjEF7Em0nLXQM1jlkbWa51r-hopwbOHt7oQxqyA2a6uB4zqYkzB1XZOkekaBaB-h-lj46--ad3V8adQ-bOu8xPF8roqrM7L98UtOJFMI1iCJHmw4';
@@ -1185,41 +1189,30 @@
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.', true);
           return;
         }
-        if (!window.google || !google.script || !google.script.run) {
-          hidePageLoader();
-          showNotice('Buka Beranda melalui Web App Google Apps Script untuk memuat data.', true);
-          return;
-        }
-
-        google.script.run
-          .withSuccessHandler(function (data) {
-            if (!data || typeof data.webAppUrl !== 'string' || !/^https:\/\//i.test(data.webAppUrl)) {
-              hidePageLoader();
-              showNotice('URL Web App tidak valid; tautan navigasi belum dapat disiapkan.', true);
-              return;
-            }
-            appUrl = data.webAppUrl;
-            document.getElementById('home-link').href = routeUrl('beranda');
-            document.getElementById('armada-link').href = routeUrl('tambah_armada');
-            document.getElementById('user-link').href = routeUrl('tambah_user');
-            document.getElementById('orders-link').href = routeUrl('pesanan');
+        callApi('getDashboardData', {}, token)
+          .then(function (data) {
             dashboardData = data;
             dashboardReady = true;
             renderDashboardWhenReady();
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             hidePageLoader();
             showNotice(error && error.message ? error.message : 'Data Beranda gagal dimuat.', true);
           })
-          .getDashboardData(token);
       }
 
       function routeUrl(page, params) {
-        var query = new URLSearchParams(params || {});
-        query.set('page', page);
-        if (!appUrl) return '?' + query.toString();
-        var separator = appUrl.indexOf('?') === -1 ? '?' : '&';
-        return appUrl + separator + query.toString();
+        var routes = {
+          login: 'index.html',
+          beranda: 'beranda.html',
+          tambah_armada: 'tambah_armada.html',
+          tambah_user: 'tambah_user.html',
+          pesanan: 'pesanan.html',
+          detail_armada: 'detail_armada.html'
+        };
+        var url = routes[page] || 'index.html';
+        var query = new URLSearchParams(params || {}).toString();
+        return query ? url + '?' + query : url;
       }
 
       function renderDashboardWhenReady() {
@@ -1442,7 +1435,7 @@
           return;
         }
 
-        if (!hasAppsScriptRunner()) {
+        function finishLogout() {
           try {
             sessionStorage.removeItem('anggoro.session');
             sessionStorage.removeItem('anggoro.user');
@@ -1451,48 +1444,17 @@
             showToast('Sesi browser tidak dapat dihapus; logout belum selesai.');
             return;
           }
-          window.location.href = 'login.html';
+          window.location.href = 'index.html';
+        }
+
+        if (!token) {
+          finishLogout();
           return;
         }
-
-        function handleFailure(error) {
+        callApi('logoutUser', {}, token).then(finishLogout).catch(function (error) {
           button.disabled = false;
           showNotice('Logout gagal: ' + (error && error.message ? error.message : 'silakan coba lagi.'));
-        }
-
-        google.script.run
-          .withSuccessHandler(function (url) {
-            if (typeof url !== 'string' || !/^https:\/\//i.test(url)) {
-              handleFailure(new Error('URL halaman login tidak valid.'));
-              return;
-            }
-
-            function finishLogout() {
-              try {
-                sessionStorage.removeItem('anggoro.session');
-                sessionStorage.removeItem('anggoro.user');
-              } catch (error) {
-                handleFailure(error);
-                return;
-              }
-              window.top.location.href = url;
-            }
-
-            if (!token) {
-              finishLogout();
-              return;
-            }
-            google.script.run
-              .withSuccessHandler(finishLogout)
-              .withFailureHandler(handleFailure)
-              .logoutUser(token);
-          })
-          .withFailureHandler(handleFailure)
-          .getWebAppUrl();
-      }
-
-      function hasAppsScriptRunner() {
-        return Boolean(window.google && google.script && google.script.run);
+        });
       }
 
       function showToast(text) {

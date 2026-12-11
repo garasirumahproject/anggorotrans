@@ -5,6 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf8ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>Pesanan - Anggoro Trans</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -289,10 +293,10 @@
     </main>
 
     <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi utama">
-      <a class="nav-item" id="home-link" href="?page=beranda"><span class="material-symbols-outlined" aria-hidden="true">home</span><span>Beranda</span></a>
-      <a class="nav-item" id="armada-link" href="?page=tambah_armada"><span class="material-symbols-outlined" aria-hidden="true">directions_bus</span><span>Armada</span></a>
-      <a class="nav-item" id="user-link" href="?page=tambah_user"><span class="material-symbols-outlined" aria-hidden="true">group_add</span><span>User</span></a>
-      <a class="nav-item active" id="orders-link" href="?page=pesanan" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">book_online</span><span>Pesanan</span></a>
+      <a class="nav-item" id="home-link" href="beranda.html"><span class="material-symbols-outlined" aria-hidden="true">home</span><span>Beranda</span></a>
+      <a class="nav-item" id="armada-link" href="tambah_armada.html"><span class="material-symbols-outlined" aria-hidden="true">directions_bus</span><span>Armada</span></a>
+      <a class="nav-item" id="user-link" href="tambah_user.html"><span class="material-symbols-outlined" aria-hidden="true">group_add</span><span>User</span></a>
+      <a class="nav-item active" id="orders-link" href="pesanan.html" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">book_online</span><span>Pesanan</span></a>
     </nav>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
@@ -345,20 +349,13 @@
     </section>
   </div>
 
+  <script src="config.js"></script>
   <script>
     (function () {
       'use strict';
 
       var fleetColors = ['#059669', '#10b981', '#dc2626', '#0284c7', '#d97706', '#7c3aed'];
       var fleetNames = ['BUS Hijau 1', 'BUS Hijau 2', 'BUS Merah 1', 'BUS Biru 1', 'BUS Kuning 1', 'BUS Ungu 1'];
-      var sampleFleets = fleetNames.map(function (name, index) {
-        return { id: 'demo-fleet-' + index, nama: name, plat: '', warna: fleetColors[index] };
-      });
-      var sampleBookings = [
-        { id: 'demo-1', namaPelanggan: 'Ibu Hj. Aminah', telepon: '0812-3456-7880', tujuan: 'Tour Bali & Nusa Penida', tanggalMulai: '2026-05-01', tanggalSelesai: '2026-05-03', armadaId: 'demo-fleet-0', total: 10500000, dp: 10500000, status: 'Lunas', catatan: 'Titik jemput SMPN 1 Peterongan, Kab. Jombang.', jamBerangkat: '07:00', periodeBerangkat: 'Pagi' },
-        { id: 'demo-3', namaPelanggan: 'Dinas Koperasi', telepon: '0812-3456-7881', tujuan: 'Study Banding Jakarta TMII', tanggalMulai: '2026-05-02', tanggalSelesai: '2026-05-04', armadaId: 'demo-fleet-2', total: 12000000, dp: 12000000, status: 'Lunas', catatan: 'Via Tol Trans-Jawa, fasilitas toilet dan snack.', jamBerangkat: '15:00', periodeBerangkat: 'Sore' },
-        { id: 'demo-5', namaPelanggan: 'Bani Hasan', telepon: '0812-3456-7883', tujuan: 'Semarang Saloka Park', tanggalMulai: '2026-05-08', tanggalSelesai: '2026-05-11', armadaId: 'demo-fleet-3', total: 9200000, dp: 9200000, status: 'Lunas', catatan: 'Reuni Akbar Jombang. Standby pukul 06.30 WIB.', jamBerangkat: '07:00', periodeBerangkat: 'Pagi' }
-      ];
       var orders = [];
       var fleets = [];
       var activeBooking = null;
@@ -375,27 +372,7 @@
       bindEvents();
       loadBookings();
 
-      function gasAvailable() {
-        return Boolean(window.google && google.script && google.script.run);
-      }
-
-      function callGas(method, args) {
-        return new Promise(function (resolve, reject) {
-          var runner = google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject);
-          runner[method].apply(runner, args);
-        });
-      }
-
       function loadBookings() {
-        if (!gasAvailable()) {
-          orders = sampleBookings.slice();
-          fleets = sampleFleets.slice();
-          renderPage();
-          showNotice('Pratinjau menggunakan data contoh. Buka halaman melalui Web App Google Apps Script untuk memuat data sebenarnya.', false);
-          return;
-        }
         var token;
         try {
           token = sessionStorage.getItem('anggoro.session');
@@ -409,20 +386,17 @@
           renderEmpty('Masuk kembali untuk memuat daftar pesanan.');
           return;
         }
-        callGas('getBookingsPageData', [token])
+        callApi('getBookingsPageData', {}, token)
           .then(function (result) {
             if (!result || !Array.isArray(result.bookings) || !Array.isArray(result.fleets)) {
               throw new Error('Data pesanan atau armada tidak memiliki format yang benar.');
-            }
-            if (typeof result.webAppUrl !== 'string' || !/^https:\/\//i.test(result.webAppUrl)) {
-              throw new Error('URL Web App tidak valid; navigasi belum dapat disiapkan.');
             }
             orders = result.bookings;
             fleets = result.fleets;
             ['beranda', 'tambah_armada', 'tambah_user', 'pesanan'].forEach(function (page) {
               document.getElementById(page === 'beranda' ? 'home-link' :
                 page === 'tambah_armada' ? 'armada-link' :
-                page === 'tambah_user' ? 'user-link' : 'orders-link').href = routeUrl(result.webAppUrl, page);
+                page === 'tambah_user' ? 'user-link' : 'orders-link').href = routeUrl(page);
             });
             hideNotice();
             renderPage();
@@ -433,8 +407,13 @@
           });
       }
 
-      function routeUrl(url, page) {
-        return url + (url.indexOf('?') === -1 ? '?' : '&') + 'page=' + encodeURIComponent(page);
+      function routeUrl(page) {
+        return {
+          beranda: 'beranda.html',
+          tambah_armada: 'tambah_armada.html',
+          tambah_user: 'tambah_user.html',
+          pesanan: 'pesanan.html'
+        }[page] || 'index.html';
       }
 
       function setAccountDisplay() {
@@ -707,17 +686,8 @@
         var bookingToDelete = activeBooking;
         var confirmButton = document.getElementById('confirm-delete');
         confirmButton.disabled = true;
-        if (!gasAvailable()) {
-          orders = orders.filter(function (booking) { return String(booking.id) !== String(bookingToDelete.id); });
-          activeBooking = null;
-          closeModals();
-          renderPage();
-          showToast('Pesanan dihapus dari pratinjau saja.');
-          confirmButton.disabled = false;
-          return;
-        }
         getToken().then(function (token) {
-          return callGas('deleteBooking', [token, bookingToDelete.id]);
+          return callApi('deleteBooking', { id: bookingToDelete.id }, token);
         }).then(function () {
           orders = orders.filter(function (booking) { return String(booking.id) !== String(bookingToDelete.id); });
           activeBooking = null;
@@ -743,22 +713,11 @@
           return;
         }
 
-        var revokeSession = gasAvailable() && token
-          ? callGas('logoutUser', [token])
-          : Promise.resolve(true);
+        var revokeSession = token ? callApi('logoutUser', {}, token) : Promise.resolve(true);
         revokeSession.then(function () {
           sessionStorage.removeItem('anggoro.session');
           sessionStorage.removeItem('anggoro.user');
-          if (!gasAvailable()) {
-            window.location.href = 'login.html';
-            return;
-          }
-          return callGas('getWebAppUrl', []).then(function (url) {
-            if (typeof url !== 'string' || !/^https:\/\//i.test(url)) {
-              throw new Error('URL halaman login tidak valid.');
-            }
-            window.top.location.href = url;
-          });
+          window.location.href = 'index.html';
         }).catch(function (error) {
           button.disabled = false;
           showNotice(error && error.message ? 'Logout gagal: ' + error.message : 'Logout gagal. Silakan coba lagi.', true);

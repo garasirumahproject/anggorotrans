@@ -5,6 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf8ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>Tambah Armada - Anggoro Trans</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -603,16 +607,16 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Navigasi utama">
-      <a class="nav-item" id="home-link" href="#">
+      <a class="nav-item" id="home-link" href="beranda.html">
         <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Beranda</span>
       </a>
-      <a class="nav-item active" id="armada-link" href="#" aria-current="page">
+      <a class="nav-item active" id="armada-link" href="tambah_armada.html" aria-current="page">
         <span class="material-symbols-outlined" aria-hidden="true">directions_bus</span><span>Armada</span>
       </a>
-      <a class="nav-item" id="user-link" href="?page=tambah_user">
+      <a class="nav-item" id="user-link" href="tambah_user.html">
         <span class="material-symbols-outlined" aria-hidden="true">group_add</span><span>User</span>
       </a>
-      <a class="nav-item" id="orders-link" href="?page=pesanan">
+      <a class="nav-item" id="orders-link" href="pesanan.html">
         <span class="material-symbols-outlined" aria-hidden="true">book_online</span><span>Pesanan</span>
       </a>
     </nav>
@@ -717,10 +721,10 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="config.js"></script>
   <script>
     (function () {
       var token = '';
-      var appUrl = '';
       var fleets = [];
       var currentFleet = null;
       var currentColor = '#006948';
@@ -808,8 +812,6 @@
         modal.addEventListener('click', function (event) {
           if (event.target === modal) closeFleetForm();
         });
-        document.getElementById('back-link').addEventListener('click', followHomeLink);
-        document.getElementById('home-link').addEventListener('click', followHomeLink);
         document.getElementById('armada-link').addEventListener('click', function (event) {
           event.preventDefault();
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -863,7 +865,7 @@
           return;
         }
 
-        if (!hasAppsScriptRunner()) {
+        function finishLogout() {
           try {
             sessionStorage.removeItem('anggoro.session');
             sessionStorage.removeItem('anggoro.user');
@@ -872,44 +874,17 @@
             showToast('Sesi browser tidak dapat dihapus; logout belum selesai.', true);
             return;
           }
-          window.location.href = 'login.html';
+          window.location.href = 'index.html';
+        }
+
+        if (!token) {
+          finishLogout();
           return;
         }
-
-        function handleFailure(error) {
+        callApi('logoutUser', {}, token).then(finishLogout).catch(function (error) {
           button.disabled = false;
           showToast('Logout gagal: ' + errorMessage(error, 'silakan coba lagi.'), true);
-        }
-
-        google.script.run
-          .withSuccessHandler(function (url) {
-            if (typeof url !== 'string' || !/^https:\/\//i.test(url)) {
-              handleFailure(new Error('URL halaman login tidak valid.'));
-              return;
-            }
-
-            function finishLogout() {
-              try {
-                sessionStorage.removeItem('anggoro.session');
-                sessionStorage.removeItem('anggoro.user');
-              } catch (error) {
-                handleFailure(error);
-                return;
-              }
-              window.top.location.href = url;
-            }
-
-            if (!token) {
-              finishLogout();
-              return;
-            }
-            google.script.run
-              .withSuccessHandler(finishLogout)
-              .withFailureHandler(handleFailure)
-              .logoutUser(token);
-          })
-          .withFailureHandler(handleFailure)
-          .getWebAppUrl();
+        });
       }
 
       function loadFleets() {
@@ -918,24 +893,13 @@
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.');
           return;
         }
-        if (!hasAppsScriptRunner()) {
-          hidePageLoader();
-          showNotice('Buka halaman ini melalui Web App Google Apps Script untuk memuat data armada.');
-          return;
-        }
-        google.script.run
-          .withSuccessHandler(function (result) {
+        callApi('getFleetPageData', {}, token)
+          .then(function (result) {
             if (!result || !Array.isArray(result.fleets)) {
               hidePageLoader();
               showNotice('Respons halaman armada tidak sesuai format yang diharapkan.');
               return;
             }
-            if (typeof result.webAppUrl !== 'string' || !/^https:\/\//i.test(result.webAppUrl)) {
-              hidePageLoader();
-              showNotice('URL Web App tidak valid. Tautan navigasi belum dapat disiapkan.');
-              return;
-            }
-            appUrl = result.webAppUrl;
             document.getElementById('back-link').href = routeUrl('beranda');
             document.getElementById('home-link').href = routeUrl('beranda');
             document.getElementById('user-link').href = routeUrl('tambah_user');
@@ -945,11 +909,10 @@
             renderFleets();
             hidePageLoader();
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             hidePageLoader();
             showNotice(errorMessage(error, 'Daftar armada gagal dimuat.'));
-          })
-          .getFleetPageData(token);
+          });
       }
 
       function renderFleets() {
@@ -1089,8 +1052,8 @@
           showToast('Akun ini tidak memiliki akses untuk mengelola armada.', true);
           return;
         }
-        if (!token || !hasAppsScriptRunner()) {
-          showToast('Sesi atau koneksi Apps Script tidak tersedia.', true);
+        if (!token) {
+          showToast('Sesi login tidak ditemukan. Silakan masuk kembali.', true);
           return;
         }
         if (!form.reportValidity()) return;
@@ -1122,37 +1085,35 @@
         };
         var wasEditing = Boolean(currentFleet);
         setFormBusy(true);
-        google.script.run
-          .withSuccessHandler(function (savedFleet) {
+        callApi('saveFleet', payload, token)
+          .then(function () {
             setFormBusy(false);
             closeFleetForm();
             showToast(wasEditing ? 'Perubahan armada berhasil disimpan.' : 'Armada berhasil ditambahkan.');
             currentFleet = null;
             loadFleets();
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             setFormBusy(false);
             showToast(errorMessage(error, 'Data armada gagal disimpan.'), true);
-          })
-          .saveFleet(token, payload);
+          });
       }
 
       function deleteFleet(fleet) {
-        if (!canManage || !token || !hasAppsScriptRunner()) {
-          showToast('Akun atau koneksi tidak memiliki akses untuk menghapus armada.', true);
+        if (!canManage || !token) {
+          showToast('Akun tidak memiliki akses untuk menghapus armada.', true);
           return;
         }
         var name = fleet.nama || 'armada ini';
         if (!window.confirm('Hapus "' + name + '" dari daftar armada?')) return;
-        google.script.run
-          .withSuccessHandler(function () {
+        callApi('deleteFleet', { id: fleet.id }, token)
+          .then(function () {
             showToast('Armada berhasil dihapus.');
             loadFleets();
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             showToast(errorMessage(error, 'Armada gagal dihapus.'), true);
-          })
-          .deleteFleet(token, fleet.id);
+          });
       }
 
       function setColor(hex, name) {
@@ -1239,7 +1200,7 @@
       }
 
       function loadSavedPhotoForCrop() {
-        if (!currentFleet || !currentFleet.fotoUrl || photoProcessing || !token || !hasAppsScriptRunner()) {
+        if (!currentFleet || !currentFleet.fotoUrl || photoProcessing || !token) {
           showToast('Foto tersimpan tidak dapat dimuat untuk diedit.', true);
           return;
         }
@@ -1248,8 +1209,8 @@
         photoProcessing = true;
         button.disabled = true;
         button.hidden = true;
-        google.script.run
-          .withSuccessHandler(function (dataUrl) {
+        callApi('getFleetPhotoDataUrl', { id: currentFleet.id }, token)
+          .then(function (dataUrl) {
             if (requestId !== photoRequestId) return;
             if (typeof dataUrl !== 'string' || !/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(dataUrl)) {
               photoProcessing = false;
@@ -1282,14 +1243,13 @@
             };
             image.src = dataUrl;
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             if (requestId !== photoRequestId) return;
             photoProcessing = false;
             button.disabled = false;
             button.hidden = false;
             showToast(errorMessage(error, 'Foto tersimpan gagal dimuat.'), true);
-          })
-          .getFleetPhotoDataUrl(token, currentFleet.id);
+          });
       }
 
       function updateSavedPhotoEditorButton() {
@@ -1441,19 +1401,13 @@
       }
 
       function routeUrl(page) {
-        if (!appUrl) return '?page=' + encodeURIComponent(page);
-        return appUrl + (appUrl.indexOf('?') === -1 ? '?' : '&') + 'page=' + encodeURIComponent(page);
-      }
-
-      function followHomeLink(event) {
-        if (!appUrl) {
-          event.preventDefault();
-          showToast('Alamat Web App belum tersedia. Buka halaman ini dari Web App.', true);
-        }
-      }
-
-      function hasAppsScriptRunner() {
-        return Boolean(window.google && google.script && google.script.run);
+        return {
+          login: 'index.html',
+          beranda: 'beranda.html',
+          tambah_armada: 'tambah_armada.html',
+          tambah_user: 'tambah_user.html',
+          pesanan: 'pesanan.html'
+        }[page] || 'index.html';
       }
 
       function setFormBusy(busy) {

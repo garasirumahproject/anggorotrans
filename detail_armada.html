@@ -5,6 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf8ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>Detail Armada - Anggoro Trans</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -823,7 +827,7 @@
     <main class="main-content">
       <section class="page-top">
         <div class="page-heading">
-          <a class="icon-button" id="back-link" href="#" aria-label="Kembali ke Beranda">
+          <a class="icon-button" id="back-link" href="beranda.html" aria-label="Kembali ke Beranda">
             <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
           </a>
           <div class="page-heading-copy">
@@ -883,10 +887,10 @@
     </main>
 
     <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi utama">
-      <a class="nav-item" id="home-nav" href="#"><span class="material-symbols-outlined" aria-hidden="true">home</span><span>Beranda</span></a>
+      <a class="nav-item" id="home-nav" href="beranda.html"><span class="material-symbols-outlined" aria-hidden="true">home</span><span>Beranda</span></a>
       <span class="nav-item active" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">directions_bus</span><span>Armada</span></span>
-      <a class="nav-item" id="user-link" href="?page=tambah_user"><span class="material-symbols-outlined" aria-hidden="true">group_add</span><span>User</span></a>
-      <a class="nav-item" id="orders-link" href="?page=pesanan"><span class="material-symbols-outlined" aria-hidden="true">book_online</span><span>Pesanan</span></a>
+      <a class="nav-item" id="user-link" href="tambah_user.html"><span class="material-symbols-outlined" aria-hidden="true">group_add</span><span>User</span></a>
+      <a class="nav-item" id="orders-link" href="pesanan.html"><span class="material-symbols-outlined" aria-hidden="true">book_online</span><span>Pesanan</span></a>
     </nav>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1011,6 +1015,7 @@
     </div>
   </div>
 
+  <script src="config.js"></script>
   <script>
     (function () {
       var token = null;
@@ -1032,7 +1037,6 @@
         { color: '#d99000', filter: 'hue-rotate(45deg)' },
         { color: '#883ad0', filter: 'hue-rotate(220deg)' }
       ];
-      var appUrl = '';
 
       var notice = document.getElementById('page-notice');
       var ordersList = document.getElementById('orders-list');
@@ -1083,12 +1087,6 @@
 
       function setupNavigation() {
         document.getElementById('logout-button').addEventListener('click', logout);
-        document.getElementById('back-link').addEventListener('click', function (event) {
-          if (!this.href || this.getAttribute('href') === '#') {
-            event.preventDefault();
-            showNotice('Alamat Beranda belum tersedia. Buka halaman ini dari Web App.');
-          }
-        });
       }
 
       function readLocation() {
@@ -1097,16 +1095,6 @@
         } catch (error) {
           token = '';
           showNotice('Browser tidak mengizinkan akses sesi. Silakan masuk kembali.');
-        }
-
-        if (window.google && google.script && google.script.url &&
-            typeof google.script.url.getLocation === 'function') {
-          google.script.url.getLocation(function (location) {
-            var parameters = location && location.parameter ? location.parameter : {};
-            fleetId = parameters.fleetId || parameters.id || '';
-            loadPageData();
-          });
-          return;
         }
 
         var params = new URLSearchParams(window.location.search);
@@ -1126,7 +1114,7 @@
           return;
         }
 
-        if (!hasAppsScriptRunner()) {
+        function finishLogout() {
           try {
             sessionStorage.removeItem('anggoro.session');
             sessionStorage.removeItem('anggoro.user');
@@ -1135,55 +1123,31 @@
             showNotice('Sesi browser tidak dapat dihapus; logout belum selesai.');
             return;
           }
-          window.location.href = 'login.html';
+          window.location.href = 'index.html';
+        }
+
+        if (!token) {
+          finishLogout();
           return;
         }
-
-        function handleFailure(error) {
+        callApi('logoutUser', {}, token).then(finishLogout).catch(function (error) {
           button.disabled = false;
           showNotice('Logout gagal: ' + (error && error.message ? error.message : 'silakan coba lagi.'));
-        }
-
-        google.script.run
-          .withSuccessHandler(function (url) {
-            if (typeof url !== 'string' || !/^https:\/\//i.test(url)) {
-              handleFailure(new Error('URL halaman login tidak valid.'));
-              return;
-            }
-
-            function finishLogout() {
-              try {
-                sessionStorage.removeItem('anggoro.session');
-                sessionStorage.removeItem('anggoro.user');
-              } catch (error) {
-                handleFailure(error);
-                return;
-              }
-              window.top.location.href = url;
-            }
-
-            if (!token) {
-              finishLogout();
-              return;
-            }
-            google.script.run
-              .withSuccessHandler(finishLogout)
-              .withFailureHandler(handleFailure)
-              .logoutUser(token);
-          })
-          .withFailureHandler(handleFailure)
-          .getWebAppUrl();
-      }
-
-      function hasAppsScriptRunner() {
-        return Boolean(window.google && google.script && google.script.run);
+        });
       }
 
       function routeUrl(page, params) {
-        var separator = appUrl.indexOf('?') === -1 ? '?' : '&';
-        var query = new URLSearchParams(params || {});
-        query.set('page', page);
-        return appUrl + separator + query.toString();
+        var routes = {
+          login: 'index.html',
+          beranda: 'beranda.html',
+          tambah_armada: 'tambah_armada.html',
+          tambah_user: 'tambah_user.html',
+          pesanan: 'pesanan.html',
+          detail_armada: 'detail_armada.html'
+        };
+        var url = routes[page] || 'index.html';
+        var query = new URLSearchParams(params || {}).toString();
+        return query ? url + '?' + query : url;
       }
 
       function loadPageData() {
@@ -1197,25 +1161,13 @@
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.', true);
           return;
         }
-        if (!window.google || !google.script || !google.script.run) {
-          hidePageLoader();
-          showNotice('Buka Detail Armada melalui Web App Google Apps Script untuk memuat data.');
-          return;
-        }
-
-        google.script.run
-          .withSuccessHandler(function (result) {
+        callApi('getFleetDetailPageData', { id: fleetId }, token)
+          .then(function (result) {
             if (!result || !Array.isArray(result.bookings)) {
               hidePageLoader();
               showNotice('Data detail armada dari server tidak sesuai format yang diharapkan.');
               return;
             }
-            if (typeof result.webAppUrl !== 'string' || !/^https:\/\//i.test(result.webAppUrl)) {
-              hidePageLoader();
-              showNotice('URL Web App tidak valid; tautan navigasi belum dapat disiapkan.');
-              return;
-            }
-            appUrl = result.webAppUrl;
             document.getElementById('back-link').href = routeUrl('beranda');
             document.getElementById('home-nav').href = routeUrl('beranda');
             document.getElementById('user-link').href = routeUrl('tambah_user');
@@ -1234,11 +1186,10 @@
             hideNotice();
             hidePageLoader();
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             hidePageLoader();
             showNotice(error && error.message ? error.message : 'Detail armada gagal dimuat.');
-          })
-          .getFleetDetailPageData(token, fleetId);
+          });
       }
 
       function renderFleet() {
@@ -1583,25 +1534,24 @@
       function persistBooking(payload) {
         saveButton.disabled = true;
         saveButton.querySelector('span:last-child').textContent = 'Menyimpan...';
-        google.script.run
-          .withSuccessHandler(function () {
+        callApi('saveBooking', payload, token)
+          .then(function () {
             saveButton.disabled = false;
             hideModal('booking-form-modal');
             showToast(payload.id ? 'Pesanan berhasil diperbarui.' : 'Pesanan berhasil dicatat.');
             currentBooking = null;
             reloadBookings();
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             saveButton.disabled = false;
             saveButton.querySelector('span:last-child').textContent = currentBooking ? 'Simpan Perubahan' : 'Simpan Pesanan';
             showToast(error && error.message ? error.message : 'Pesanan gagal disimpan.');
-          })
-          .saveBooking(token, payload);
+          });
       }
 
       function reloadBookings() {
-        google.script.run
-          .withSuccessHandler(function (result) {
+        callApi('getBookings', {}, token)
+          .then(function (result) {
             if (!Array.isArray(result)) {
               showNotice('Data jadwal setelah penyimpanan tidak sesuai format.');
               return;
@@ -1612,10 +1562,9 @@
             renderCalendar();
             renderOrders();
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             showNotice(error && error.message ? error.message : 'Jadwal terbaru gagal dimuat.');
-          })
-          .getBookings(token);
+          });
       }
 
       function askDeleteBooking() {
@@ -1630,8 +1579,8 @@
         var button = document.getElementById('confirm-delete-button');
         button.disabled = true;
         button.textContent = 'Menghapus...';
-        google.script.run
-          .withSuccessHandler(function () {
+        callApi('deleteBooking', { id: currentBooking.id }, token)
+          .then(function () {
             button.disabled = false;
             button.textContent = 'Ya, Hapus';
             hideModal('delete-confirm-modal');
@@ -1640,12 +1589,11 @@
             currentBooking = null;
             reloadBookings();
           })
-          .withFailureHandler(function (error) {
+          .catch(function (error) {
             button.disabled = false;
             button.textContent = 'Ya, Hapus';
             showToast(error && error.message ? error.message : 'Pesanan gagal dihapus.');
-          })
-          .deleteBooking(token, currentBooking.id);
+          });
       }
 
       function bindControls() {
@@ -1935,7 +1883,7 @@
         notice.replaceChildren();
         notice.classList.remove('info');
         notice.appendChild(document.createTextNode(text));
-        if (loginLink && appUrl) {
+        if (loginLink) {
           var link = document.createElement('a');
           link.href = routeUrl('login');
           link.textContent = 'Masuk';

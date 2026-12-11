@@ -6,6 +6,9 @@ const SHEETS = {
 
 function doGet(e) {
   const page = e && e.parameter && e.parameter.page;
+  const action = e && e.parameter && e.parameter.action;
+  if (action) return handleApiRequest_(action, e.parameter, false);
+
   let htmlFile = 'login';
   if (page === 'beranda') htmlFile = 'beranda';
   else if (page === 'tambah_armada') htmlFile = 'tambah_armada';
@@ -15,6 +18,88 @@ function doGet(e) {
   return HtmlService.createHtmlOutputFromFile(htmlFile)
     .setTitle('Anggoro Trans')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
+}
+
+function doPost(e) {
+  let params = Object.assign({}, e && e.parameter || {});
+  const contents = e && e.postData && e.postData.contents;
+  if (contents) {
+    let body;
+    try {
+      body = JSON.parse(contents);
+    } catch (error) {
+      return apiJsonOutput_({ success: false, error: 'Body permintaan harus berupa JSON yang valid.' });
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return apiJsonOutput_({ success: false, error: 'Body permintaan harus berupa objek JSON.' });
+    }
+    params = Object.assign(params, body);
+  }
+  return handleApiRequest_(params.action, params, true);
+}
+
+function handleApiRequest_(action, params, allowWrite) {
+  try {
+    const handlers = {
+      getLoginStatus: function () { return getLoginStatus(); },
+      login: function (p) {
+        const data = apiData_(p);
+        return loginUser(data.username, data.password, data.loginMode);
+      },
+      loginUser: function (p) {
+        const data = apiData_(p);
+        return loginUser(data.username, data.password, data.loginMode);
+      },
+      loginKernetGuest: function () { return loginKernetGuest(); },
+      logoutUser: function (p) { return logoutUser(apiToken_(p)); },
+      getDashboardData: function (p) { return getDashboardData(apiToken_(p)); },
+      getFleets: function (p) { return getFleets(apiToken_(p)); },
+      getFleetPageData: function (p) { return getFleetPageData(apiToken_(p)); },
+      getFleetPhotoDataUrl: function (p) { return getFleetPhotoDataUrl(apiToken_(p), apiData_(p).id); },
+      saveFleet: function (p) { return saveFleet(apiToken_(p), apiData_(p)); },
+      deleteFleet: function (p) { return deleteFleet(apiToken_(p), apiData_(p).id); },
+      getBookings: function (p) { return getBookings(apiToken_(p)); },
+      getBookingsPageData: function (p) { return getBookingsPageData(apiToken_(p)); },
+      getFleetDetailPageData: function (p) { return getFleetDetailPageData(apiToken_(p), apiData_(p).id); },
+      saveBooking: function (p) { return saveBooking(apiToken_(p), apiData_(p)); },
+      updateBookingStatus: function (p) {
+        const data = apiData_(p);
+        return updateBookingStatus(apiToken_(p), data.id, data.status);
+      },
+      deleteBooking: function (p) { return deleteBooking(apiToken_(p), apiData_(p).id); },
+      getUsers: function (p) { return getUsers(apiToken_(p)); },
+      getUsersPageData: function (p) { return getUsersPageData(apiToken_(p)); },
+      saveUser: function (p) { return saveUser(apiToken_(p), apiData_(p)); },
+      deleteUser: function (p) { return deleteUser(apiToken_(p), apiData_(p).id); }
+    };
+    const readOnlyActions = [
+      'getLoginStatus', 'getDashboardData', 'getFleets', 'getFleetPageData',
+      'getFleetPhotoDataUrl', 'getBookings', 'getBookingsPageData',
+      'getFleetDetailPageData', 'getUsers', 'getUsersPageData'
+    ];
+    if (!action || !Object.prototype.hasOwnProperty.call(handlers, action)) {
+      throw new Error('Aksi API tidak dikenal atau belum diisi.');
+    }
+    if (!allowWrite && readOnlyActions.indexOf(action) === -1) {
+      throw new Error('Aksi ini hanya dapat dipanggil melalui POST.');
+    }
+    return apiJsonOutput_({ success: true, data: handlers[action](params || {}) });
+  } catch (error) {
+    return apiJsonOutput_({ success: false, error: error && error.message ? error.message : String(error) });
+  }
+}
+
+function apiToken_(params) {
+  return params.token || params.access_token || '';
+}
+
+function apiData_(params) {
+  return params.data && typeof params.data === 'object' ? params.data : params;
+}
+
+function apiJsonOutput_(response) {
+  return ContentService.createTextOutput(JSON.stringify(response))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function getWebAppUrl() {

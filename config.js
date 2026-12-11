@@ -1,7 +1,7 @@
-const API_URL = "[TEMPEL_URL_WEB_APP_KAMU_DI_SINI]";
+const API_URL = "[https://script.google.com/macros/s/AKfycbx6-xrGhSuh5XtZ53lQK5WPCDvXbmUdnepbJtf6bMzonmlET-o2En4uw0qZHVDOiYZjmw/exec]";
 
 async function callApi(action, data, token) {
-  if (!API_URL || API_URL === "[TEMPEL_URL_WEB_APP_KAMU_DI_SINI]") {
+  if (!API_URL || API_URL === "[https://script.google.com/macros/s/AKfycbx6-xrGhSuh5XtZ53lQK5WPCDvXbmUdnepbJtf6bMzonmlET-o2En4uw0qZHVDOiYZjmw/exec]") {
     throw new Error("URL Google Apps Script belum dikonfigurasi di config.js.");
   }
 

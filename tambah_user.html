@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8ff">
+  <title>Tambah User - Anggoro Trans</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      color: #131b2e;
+      background: #e2e8f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "tnum" 1;
+      --surface: #faf8ff;
+      --surface-low: #f2f3ff;
+      --surface-mid: #eaedff;
+      --ink: #131b2e;
+      --muted: #3d4a42;
+      --outline: #bccac0;
+      --primary: #006948;
+      --primary-container: #00855d;
+      --blue: #006194;
+      --red: #ba1a1a;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, .05), 0 1px 2px rgba(15, 23, 42, .03);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body { min-height: 100vh; display: flex; justify-content: center; background: #e2e8f0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .material-symbols-outlined {
+      display: inline-block;
+      font-family: "Material Symbols Outlined";
+      font-size: 24px;
+      font-style: normal;
+      font-weight: normal;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      position: relative;
+      width: min(100%, 412px);
+      min-height: 100vh;
+      margin: 0 auto;
+      overflow: clip;
+      background: var(--surface);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, .12);
+    }
+    .app-header {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 50%;
+      width: min(100%, 412px);
+      padding-top: env(safe-area-inset-top, 0px);
+      transform: translateX(-50%);
+      background: rgba(250, 248, 255, .94);
+      box-shadow: 0 1px 8px rgba(0, 0, 0, .04);
+      backdrop-filter: blur(16px);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 16px;
+    }
+    .brand { min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--primary);
+      background: rgba(0, 105, 72, .1);
+    }
+    .brand-icon .material-symbols-outlined { font-size: 20px; }
+    .brand-copy { min-width: 0; }
+    .brand-name {
+      display: block;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 19px;
+      letter-spacing: -.03em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .brand-location { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; line-height: 16px; }
+    .brand-location .material-symbols-outlined { color: var(--primary); font-size: 13px; }
+    .header-account { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+    .role-badge {
+      max-width: 110px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: var(--primary);
+      background: var(--surface-low);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .role-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--primary); }
+    .role-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-avatar {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(0, 105, 72, .17);
+      border-radius: 50%;
+      color: var(--primary);
+      background: #fff;
+      padding: 0;
+      cursor: pointer;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .account-avatar:hover { background: var(--surface-low); }
+    .account-avatar:active { transform: scale(.95); }
+    .account-avatar:disabled { cursor: wait; opacity: .65; }
+    .main-content {
+      min-height: 100vh;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 0 calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+    .page-top { display: flex; align-items: center; gap: 10px; padding: 16px 16px 8px; }
+    .back-button {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      color: var(--ink);
+      background: var(--surface-low);
+    }
+    .back-button:active { transform: scale(.95); }
+    .page-title { margin: 0; color: var(--ink); font-size: 18px; font-weight: 700; line-height: 24px; }
+    .page-subtitle { margin: 2px 0 0; color: var(--muted); font-size: 11px; line-height: 15px; }
+    .notice {
+      display: none;
+      margin: 7px 16px;
+      padding: 10px 12px;
+      border: 1px solid #f1c7bd;
+      border-radius: 12px;
+      color: #8f2d1f;
+      background: #fff5f2;
+      font-size: 12px;
+      line-height: 17px;
+    }
+    .notice.show { display: block; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 7px 16px 10px;
+    }
+    .metric-card {
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 5px;
+      border: 1px solid rgba(15, 23, 42, .025);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+    }
+    .metric-label { color: var(--muted); font-size: 9px; font-weight: 600; line-height: 13px; }
+    .metric-value { margin-top: 2px; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 21px; }
+    .metric-value.blue { color: var(--blue); }
+    .metric-value.green { color: var(--primary); }
+    .metric-note { display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; color: var(--primary); font-size: 8px; font-weight: 700; line-height: 11px; }
+    .metric-note .material-symbols-outlined { font-size: 11px; }
+    .primary-button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 4px 8px rgba(0, 105, 72, .16);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .primary-button:hover { background: var(--primary-container); }
+    .primary-button:active { transform: scale(.99); }
+    .primary-button:disabled { cursor: wait; opacity: .7; }
+    .add-user-wrap { margin: 10px 16px 13px; }
+    .add-user-button { width: 100%; }
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 16px 11px;
+    }
+    .search-wrap { position: relative; min-width: 0; flex: 1; }
+    .search-icon { position: absolute; top: 10px; left: 10px; color: var(--muted); font-size: 17px; pointer-events: none; }
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 9px 0 34px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      outline: none;
+      color: var(--ink);
+      background: var(--surface-low);
+      font-size: 11px;
+    }
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 105, 72, .1); }
+    .filter-group { flex: 0 0 auto; display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--surface-low); }
+    .filter-button {
+      min-height: 31px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .filter-button.active { color: #fff; background: var(--primary); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+    .list-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 0 16px 6px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+    .list-heading-title { display: inline-flex; align-items: center; gap: 5px; }
+    .list-heading-title .material-symbols-outlined { color: var(--primary); font-size: 15px; }
+    .user-count { flex: 0 0 auto; font-size: 9px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    .user-list { display: flex; flex-direction: column; gap: 8px; margin: 0 16px; }
+    .user-card {
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid rgba(99, 82, 255, .58);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: none;
+      transition: opacity .16s ease, transform .16s ease;
+    }
+    .user-card-top { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+    .user-identity { min-width: 0; display: flex; align-items: center; gap: 11px; }
+    .user-index {
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      color: #006948;
+      background: #d7e9e3;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .user-copy { min-width: 0; }
+    .user-name-line { display: flex; align-items: flex-start; flex-direction: column; gap: 5px; }
+    .user-name { min-width: 0; max-width: 100%; overflow: hidden; margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 21px; text-overflow: ellipsis; white-space: nowrap; }
+    .user-role {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: #e8f4ff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 14px;
+    }
+    .user-role.admin { color: #005137; background: #d7f8e9; }
+    .user-role .material-symbols-outlined { font-size: 14px; }
+    .user-handle { overflow: hidden; margin: 5px 0 0; color: var(--ink); font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+    .user-handle .material-symbols-outlined { vertical-align: -3px; color: var(--primary); font-size: 17px; }
+    .user-status { display: inline-block; margin-top: 4px; color: var(--red); font-size: 10px; font-weight: 700; }
+    .card-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 13px;
+      color: var(--muted);
+      background: var(--surface-low);
+    }
+    .icon-button .material-symbols-outlined { font-size: 20px; }
+    .icon-button.danger { color: var(--red); background: #ffefed; }
+    .icon-button:disabled { cursor: not-allowed; opacity: .4; }
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 17px;
+      background: rgba(242, 243, 255, .72);
+    }
+    .user-password-row { min-width: 0; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; line-height: 20px; }
+    .user-password-label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .user-password-label .material-symbols-outlined { color: var(--primary); font-size: 17px; }
+    .password-mask { overflow: hidden; margin-left: auto; color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: .18em; white-space: nowrap; }
+    .password-info-button { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border: 0; border-radius: 8px; color: var(--ink); background: transparent; }
+    .password-info-button .material-symbols-outlined { font-size: 19px; }
+    .user-access-label { color: var(--muted); font-size: 13px; line-height: 18px; }
+    .empty-state {
+      padding: 24px 14px;
+      border: 1px dashed var(--outline);
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(255,255,255,.75);
+      font-size: 12px;
+      line-height: 18px;
+      text-align: center;
+    }
+    .tip-wrap { margin: 16px 16px 22px; }
+    .tip-card { display: flex; align-items: flex-start; gap: 10px; padding: 13px; border-radius: 16px; background: var(--surface-low); }
+    .tip-icon { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 11px; color: var(--primary); background: rgba(0, 105, 72, .1); }
+    .tip-icon .material-symbols-outlined { font-size: 19px; }
+    .tip-title { margin: 0; color: var(--ink); font-size: 11px; font-weight: 700; line-height: 16px; }
+    .tip-copy { margin: 2px 0 0; color: var(--muted); font-size: 10px; line-height: 15px; }
+    .bottom-nav {
+      position: fixed;
+      z-index: 20;
+      bottom: 0;
+      left: 50%;
+      width: min(100%, 412px);
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 4px 4px env(safe-area-inset-bottom, 0px);
+      transform: translateX(-50%);
+      border-top: 1px solid rgba(188, 202, 192, .35);
+      background: rgba(250, 248, 255, .96);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, .06);
+      backdrop-filter: blur(16px);
+    }
+    .nav-item {
+      min-width: 62px;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 3px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 9px;
+      font-weight: 600;
+    }
+    .nav-item .material-symbols-outlined { font-size: 22px; }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    .nav-item:active { background: var(--surface-low); }
+    .toast {
+      position: fixed;
+      z-index: 40;
+      right: 16px;
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      left: 16px;
+      max-width: 380px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: #fff;
+      background: #283044;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, .18);
+      font-size: 12px;
+      line-height: 17px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal-overlay {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(19, 27, 46, .56);
+      backdrop-filter: blur(4px);
+    }
+    .modal-panel {
+      width: min(100%, 412px);
+      max-height: min(90vh, 760px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 22px 22px 16px 16px;
+      background: #fff;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, .22);
+      animation: rise .2s ease-out;
+    }
+    @keyframes rise { from { opacity: .7; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 15px 12px; border-bottom: 1px solid var(--surface-mid); }
+    .modal-title-wrap { min-width: 0; display: flex; align-items: center; gap: 9px; }
+    .modal-icon { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 12px; color: var(--primary); background: rgba(0, 105, 72, .1); }
+    .modal-icon .material-symbols-outlined { font-size: 20px; }
+    .modal-title { margin: 0; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 20px; }
+    .modal-subtitle { display: block; margin-top: 1px; color: var(--muted); font-size: 10px; line-height: 14px; }
+    .close-button { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--ink); background: var(--surface-low); }
+    .close-button .material-symbols-outlined { font-size: 19px; }
+    .user-form { flex: 1 1 auto; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 15px 16px; }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { color: var(--muted); font-size: 11px; font-weight: 600; line-height: 15px; }
+    .form-control {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 11px;
+      border: 1px solid var(--outline);
+      border-radius: 11px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      font-size: 12px;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 105, 72, .12); }
+    .role-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 12px; background: var(--surface-low); }
+    .role-option {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .role-option .material-symbols-outlined { font-size: 16px; }
+    .role-option.selected { color: #fff; background: var(--primary); box-shadow: 0 1px 3px rgba(15, 23, 42, .13); }
+    .fleet-assignment { padding: 11px; border-radius: 15px; background: rgba(242, 243, 255, .86); }
+    .fleet-assignment-header { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+    .fleet-assignment-title { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-size: 11px; font-weight: 700; }
+    .fleet-assignment-title .material-symbols-outlined { color: var(--primary); font-size: 16px; }
+    .fleet-select-all { padding: 3px 4px; border: 0; color: var(--primary); background: transparent; font-size: 10px; font-weight: 700; }
+    .fleet-select-all:disabled { cursor: default; opacity: .7; }
+    .fleet-assignment-help { margin: 3px 0 8px; color: var(--muted); font-size: 9px; line-height: 13px; }
+    .fleet-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .fleet-option {
+      min-width: 0;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .fleet-option:has(input:checked) { border-color: rgba(0, 105, 72, .24); background: #f5fff9; }
+    .fleet-option input { width: 15px; height: 15px; flex: 0 0 15px; margin: 0; accent-color: var(--primary); }
+    .fleet-option:has(input:disabled) { cursor: default; }
+    .fleet-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; }
+    .fleet-option-name { min-width: 0; overflow: hidden; color: var(--ink); font-size: 9px; font-weight: 600; line-height: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .fleet-option-empty { grid-column: 1 / -1; padding: 8px; color: var(--muted); font-size: 10px; line-height: 14px; text-align: center; }
+    .fleet-assignments { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fleet-badge { max-width: 100%; display: inline-flex; align-items: center; gap: 5px; overflow: hidden; padding: 7px 10px; border-radius: 10px; color: #fff; background: #00855d; font-size: 11px; font-weight: 700; line-height: 15px; text-overflow: ellipsis; white-space: nowrap; }
+    .fleet-badge .fleet-dot { width: 8px; height: 8px; flex-basis: 8px; background: #fff !important; }
+    .fleet-assignment-empty { color: var(--muted); font-size: 11px; font-style: italic; line-height: 15px; }
+    .password-wrap { position: relative; }
+    .password-wrap .form-control { padding-right: 42px; }
+    .password-toggle { position: absolute; top: 5px; right: 5px; width: 34px; height: 33px; display: grid; place-items: center; border: 0; border-radius: 8px; color: var(--muted); background: transparent; }
+    .password-toggle .material-symbols-outlined { font-size: 18px; }
+    .form-hint { margin: -5px 0 0; color: var(--muted); font-size: 10px; line-height: 14px; }
+    .modal-actions { display: flex; flex-direction: column; gap: 7px; padding-top: 3px; }
+    .modal-actions .primary-button { width: 100%; }
+    .cancel-button { min-height: 40px; border: 0; border-radius: 10px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 600; }
+    .confirm-panel { width: min(100%, 340px); align-self: center; margin: auto; padding: 18px; border-radius: 18px; text-align: center; }
+    .confirm-icon { width: 48px; height: 48px; display: grid; place-items: center; margin: 0 auto 9px; border-radius: 16px; color: var(--red); background: #ffefed; }
+    .confirm-icon .material-symbols-outlined { font-size: 25px; }
+    .confirm-title { margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; }
+    .confirm-copy { margin: 6px 0 15px; color: var(--muted); font-size: 11px; line-height: 16px; }
+    .confirm-actions { display: flex; gap: 8px; }
+    .confirm-actions button { min-height: 40px; flex: 1; border: 0; border-radius: 10px; font-size: 11px; font-weight: 700; }
+    .confirm-cancel { color: var(--ink); background: var(--surface-mid); }
+    .confirm-delete { color: #fff; background: var(--red); }
+    @media (min-width: 520px) {
+      .modal-overlay { align-items: center; padding: 16px; }
+      .modal-panel { max-height: 90vh; border-radius: 20px; }
+    }
+    @media (max-width: 359px) {
+      .header-inner, .page-top { padding-right: 12px; padding-left: 12px; }
+      .metrics, .add-user-wrap, .filters, .list-heading, .user-list, .tip-wrap { margin-right: 12px; margin-left: 12px; }
+      .filter-button { padding-right: 6px; padding-left: 6px; font-size: 9px; }
+      .metric-label { font-size: 8px; }
+      .user-card { padding: 10px; }
+    }
+    .page-loader {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 14px;
+      color: #006948;
+      background: rgba(250, 248, 255, .94);
+      transition: opacity .2s ease;
+    }
+    .page-loader.is-hidden { opacity: 0; pointer-events: none; }
+    .page-loader-spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid rgba(0, 105, 72, .16);
+      border-top-color: #006948;
+      border-radius: 50%;
+      animation: page-loader-spin .8s linear infinite;
+    }
+    .page-loader-label { font-size: 12px; font-weight: 600; }
+    @keyframes page-loader-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .page-loader-spinner { animation-duration: 1.8s; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-loader" id="page-loader" role="status" aria-live="polite">
+    <span class="page-loader-spinner" aria-hidden="true"></span>
+    <span class="page-loader-label">Memuat halaman...</span>
+  </div>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true"><span class="material-symbols-outlined">directions_bus</span></span>
+          <div class="brand-copy">
+            <span class="brand-name">ANGGORO TRANS</span>
+            <span class="brand-location"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span>Jombang</span><span class="material-symbols-outlined" aria-hidden="true">keyboard_arrow_down</span></span>
+          </div>
+        </div>
+        <div class="header-account">
+          <span class="role-badge"><span class="role-dot"></span><span class="role-label" id="role-label">Admin</span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:14px">swap_horiz</span></span>
+          <button class="account-avatar" id="logout-button" type="button" aria-label="Keluar dari aplikasi" title="Keluar">
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="page-top">
+        <a class="back-button" id="back-link" href="?page=beranda" aria-label="Kembali ke beranda"><span class="material-symbols-outlined">arrow_back</span></a>
+        <div>
+          <h1 class="page-title">Tambah User</h1>
+          <p class="page-subtitle">Kelola Akses Pengguna &amp; Driver Armada</p>
+        </div>
+      </section>
+
+      <div class="notice" id="page-notice" role="status" aria-live="polite"></div>
+
+      <section class="metrics" aria-label="Ringkasan pengguna">
+        <article class="metric-card">
+          <span class="metric-label">Total Pengguna</span>
+          <strong class="metric-value" id="metric-total">—</strong>
+          <span class="metric-note"><span class="material-symbols-outlined">verified</span>Terdaftar</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Driver / Kernet Aktif</span>
+          <strong class="metric-value blue" id="metric-driver">—</strong>
+          <span class="metric-note" style="color:var(--blue)"><span class="material-symbols-outlined">directions_bus</span>Akun Armada</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Hak Admin</span>
+          <strong class="metric-value green" id="metric-admin">—</strong>
+          <span class="metric-note"><span class="material-symbols-outlined">security</span>Akses Operasional</span>
+        </article>
+      </section>
+
+      <div class="add-user-wrap">
+        <button class="primary-button add-user-button" id="open-add-user" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+          <span>+ Tambah User Baru</span>
+        </button>
+      </div>
+
+      <section class="filters" aria-label="Cari dan filter pengguna">
+        <label class="search-wrap">
+          <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+          <input class="search-input" id="search-user" type="search" placeholder="Cari nama atau username..." autocomplete="off" aria-label="Cari nama atau username">
+        </label>
+        <div class="filter-group" role="group" aria-label="Filter peran">
+          <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">Semua</button>
+          <button class="filter-button" type="button" data-filter="driver" aria-pressed="false">Driver</button>
+          <button class="filter-button" type="button" data-filter="kernet" aria-pressed="false">Kernet</button>
+          <button class="filter-button" type="button" data-filter="admin" aria-pressed="false">Admin</button>
+        </div>
+      </section>
+
+      <div class="list-heading">
+        <span class="list-heading-title"><span class="material-symbols-outlined" aria-hidden="true">badge</span><span>Daftar Pengguna Sistem</span></span>
+        <span class="user-count" id="user-count">Memuat...</span>
+      </div>
+      <section class="user-list" id="user-list" aria-live="polite" aria-label="Daftar pengguna">
+        <div class="empty-state">Memuat daftar pengguna...</div>
+      </section>
+
+      <aside class="tip-wrap">
+        <div class="tip-card">
+          <span class="tip-icon" aria-hidden="true"><span class="material-symbols-outlined">info</span></span>
+          <div>
+            <h2 class="tip-title">Tips Keamanan Akun</h2>
+            <p class="tip-copy">Gunakan kata sandi yang kuat dan bagikan hanya kepada pemilik akun. Kata sandi tidak ditampilkan kembali setelah akun dibuat.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+      <a class="nav-item" id="home-link" href="?page=beranda"><span class="material-symbols-outlined" aria-hidden="true">home</span><span>Beranda</span></a>
+      <a class="nav-item" id="fleet-link" href="?page=tambah_armada"><span class="material-symbols-outlined" aria-hidden="true">directions_bus</span><span>Armada</span></a>
+      <a class="nav-item active" href="?page=tambah_user" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings:'FILL' 1">group_add</span><span>User</span></a>
+      <a class="nav-item" id="orders-link" href="?page=pesanan"><span class="material-symbols-outlined" aria-hidden="true">book_online</span><span>Pesanan</span></a>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="modal-overlay" id="user-modal" hidden>
+      <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <header class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon"><span class="material-symbols-outlined" id="modal-icon">person_add</span></span>
+            <div>
+              <h2 class="modal-title" id="modal-title">Tambah User Baru</h2>
+              <span class="modal-subtitle">Isi detail akun pengguna</span>
+            </div>
+          </div>
+          <button class="close-button" id="close-user-modal" type="button" aria-label="Tutup form"><span class="material-symbols-outlined">close</span></button>
+        </header>
+        <form class="user-form" id="user-form">
+          <input id="user-id" type="hidden" value="">
+          <div class="form-field">
+            <label class="form-label" for="user-name">Nama Lengkap</label>
+            <input class="form-control" id="user-name" name="nama" type="text" maxlength="100" placeholder="Contoh: Rudi Hermawan" autocomplete="name" required>
+          </div>
+          <div class="form-field">
+            <span class="form-label">Status / Hak Akses (Role)</span>
+            <div class="role-options" role="group" aria-label="Pilih peran pengguna">
+              <button class="role-option selected" type="button" data-role="driver" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">directions_bus</span><span>Driver</span></button>
+              <button class="role-option" type="button" data-role="kernet" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">support_agent</span><span>Kernet</span></button>
+              <button class="role-option" type="button" data-role="dispatcher" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">shield</span><span>Admin</span></button>
+            </div>
+            <input id="user-role" name="role" type="hidden" value="driver">
+          </div>
+          <section class="fleet-assignment" aria-labelledby="fleet-assignment-title">
+            <div class="fleet-assignment-header">
+              <span class="fleet-assignment-title" id="fleet-assignment-title"><span class="material-symbols-outlined" aria-hidden="true">directions_bus</span>Pilih Armada Binaan</span>
+              <button class="fleet-select-all" id="select-all-fleets" type="button">Pilih Semua</button>
+            </div>
+            <p class="fleet-assignment-help" id="fleet-assignment-help">Driver hanya dapat melihat armada yang dipilih.</p>
+            <div class="fleet-option-grid" id="fleet-checkbox-grid" aria-live="polite">
+              <span class="fleet-option-empty">Memuat daftar armada...</span>
+            </div>
+          </section>
+          <div class="form-field">
+            <label class="form-label" for="user-username">Username</label>
+            <input class="form-control" id="user-username" name="username" type="text" maxlength="80" placeholder="rudi_driver" autocomplete="username" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="user-password">Kata Sandi</label>
+            <div class="password-wrap">
+              <input class="form-control" id="user-password" name="password" type="password" autocomplete="new-password" placeholder="Masukkan kata sandi" required>
+              <button class="password-toggle" id="toggle-password" type="button" aria-label="Tampilkan kata sandi"><span class="material-symbols-outlined">visibility</span></button>
+            </div>
+          </div>
+          <p class="form-hint" id="password-hint">Demi keamanan, kata sandi tidak dapat dilihat setelah akun disimpan.</p>
+          <div class="modal-actions">
+            <button class="primary-button" id="save-user" type="submit"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span id="save-user-label">Simpan Data</span></button>
+            <button class="cancel-button" id="cancel-user-modal" type="button">Batal</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-overlay" id="delete-modal" hidden>
+      <section class="confirm-panel" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <span class="confirm-icon"><span class="material-symbols-outlined">delete_forever</span></span>
+        <h2 class="confirm-title" id="delete-title">Hapus Pengguna?</h2>
+        <p class="confirm-copy" id="delete-copy">Akun dan akses masuk pengguna akan dihapus.</p>
+        <div class="confirm-actions">
+          <button class="confirm-cancel" id="cancel-delete" type="button">Batal</button>
+          <button class="confirm-delete" id="confirm-delete" type="button">Ya, Hapus</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var users = [];
+      var fleets = [];
+      var fleetsReady = false;
+      var fleetLoadError = '';
+      var token = '';
+      var appUrl = '';
+      var currentUser = null;
+      var editingUser = null;
+      var activeFilter = 'all';
+      var targetDeleteUser = null;
+      var toastTimer = null;
+      var userList = document.getElementById('user-list');
+      var userModal = document.getElementById('user-modal');
+      var pageLoader = document.getElementById('page-loader');
+      var deleteModal = document.getElementById('delete-modal');
+      var userForm = document.getElementById('user-form');
+      var saveButton = document.getElementById('save-user');
+      var toast = document.getElementById('toast');
+      var usersReady = false;
+
+      setAccountDisplay();
+      bindControls();
+      bindPageTransitions();
+      loadPageData();
+
+      function bindPageTransitions() {
+        document.addEventListener('click', function (event) {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          var link = event.target.closest ? event.target.closest('a[href]') : null;
+          if (!link || link.hasAttribute('download')) return;
+          var target = (link.getAttribute('target') || '').toLowerCase();
+          var href = link.getAttribute('href');
+          if ((target && target !== '_top' && target !== '_self') || !href || href === '#' || /^javascript:/i.test(href)) return;
+          pageLoader.classList.remove('is-hidden');
+          pageLoader.setAttribute('aria-hidden', 'false');
+        });
+      }
+
+      function hidePageLoader() {
+        pageLoader.classList.add('is-hidden');
+        pageLoader.setAttribute('aria-hidden', 'true');
+      }
+
+      function hideInitialLoaderWhenReady() {
+        if (usersReady && fleetsReady) hidePageLoader();
+      }
+
+      function setAccountDisplay() {
+        try {
+          token = sessionStorage.getItem('anggoro.session') || '';
+          var rawUser = sessionStorage.getItem('anggoro.user');
+          currentUser = rawUser ? JSON.parse(rawUser) : null;
+        } catch (error) {
+          showNotice('Data sesi pada browser tidak dapat dibaca. Silakan masuk kembali.');
+          return;
+        }
+        if (!currentUser) return;
+        var role = String(currentUser.role || 'owner').toLowerCase();
+        document.getElementById('role-label').textContent = role === 'owner' ? 'Admin' : role;
+      }
+
+      function bindControls() {
+        document.getElementById('logout-button').addEventListener('click', logout);
+        document.getElementById('open-add-user').addEventListener('click', function () {
+          openUserModal(null);
+        });
+        document.getElementById('close-user-modal').addEventListener('click', closeUserModal);
+        document.getElementById('cancel-user-modal').addEventListener('click', closeUserModal);
+        userModal.addEventListener('click', function (event) {
+          if (event.target === userModal) closeUserModal();
+        });
+        document.getElementById('user-form').addEventListener('submit', saveUser);
+        document.getElementById('search-user').addEventListener('input', renderUsers);
+        document.querySelectorAll('[data-filter]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            activeFilter = button.getAttribute('data-filter');
+            document.querySelectorAll('[data-filter]').forEach(function (item) {
+              var selected = item === button;
+              item.classList.toggle('active', selected);
+              item.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+            renderUsers();
+          });
+        });
+        document.querySelectorAll('[data-role]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            setRole(button.getAttribute('data-role'));
+          });
+        });
+        document.getElementById('select-all-fleets').addEventListener('click', toggleAllFleets);
+        document.getElementById('toggle-password').addEventListener('click', togglePassword);
+        document.getElementById('cancel-delete').addEventListener('click', closeDeleteModal);
+        document.getElementById('confirm-delete').addEventListener('click', deleteUser);
+        deleteModal.addEventListener('click', function (event) {
+          if (event.target === deleteModal) closeDeleteModal();
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            closeUserModal();
+            closeDeleteModal();
+          }
+        });
+      }
+
+      function logout() {
+        var button = document.getElementById('logout-button');
+        button.disabled = true;
+        var token;
+        try {
+          token = sessionStorage.getItem('anggoro.session') || '';
+        } catch (error) {
+          button.disabled = false;
+          showNotice('Sesi browser tidak dapat diakses; logout belum selesai.');
+          return;
+        }
+
+        if (!hasAppsScriptRunner()) {
+          try {
+            sessionStorage.removeItem('anggoro.session');
+            sessionStorage.removeItem('anggoro.user');
+          } catch (error) {
+            button.disabled = false;
+            showNotice('Sesi browser tidak dapat dihapus; logout belum selesai.');
+            return;
+          }
+          window.location.href = 'login.html';
+          return;
+        }
+
+        function handleFailure(error) {
+          button.disabled = false;
+          showNotice('Logout gagal: ' + errorMessage(error, 'silakan coba lagi.'));
+        }
+
+        google.script.run
+          .withSuccessHandler(function (url) {
+            if (typeof url !== 'string' || !/^https:\/\//i.test(url)) {
+              handleFailure(new Error('URL halaman login tidak valid.'));
+              return;
+            }
+
+            function finishLogout() {
+              try {
+                sessionStorage.removeItem('anggoro.session');
+                sessionStorage.removeItem('anggoro.user');
+              } catch (error) {
+                handleFailure(error);
+                return;
+              }
+              window.top.location.href = url;
+            }
+
+            if (!token) {
+              finishLogout();
+              return;
+            }
+            google.script.run
+              .withSuccessHandler(finishLogout)
+              .withFailureHandler(handleFailure)
+              .logoutUser(token);
+          })
+          .withFailureHandler(handleFailure)
+          .getWebAppUrl();
+      }
+
+      function loadUsers() {
+        if (!token) {
+          hidePageLoader();
+          showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.');
+          showEmpty('Masuk kembali untuk memuat daftar pengguna.');
+          return;
+        }
+        if (!hasAppsScriptRunner()) {
+          hidePageLoader();
+          showNotice('Buka halaman ini melalui Web App Google Apps Script untuk memuat data pengguna.');
+          showEmpty('Data pengguna hanya dapat dimuat dari Web App.');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function (result) {
+            if (!Array.isArray(result)) {
+              hidePageLoader();
+              showNotice('Respons daftar pengguna tidak sesuai format yang diharapkan.');
+              return;
+            }
+            users = result;
+            usersReady = true;
+            if (!fleetLoadError) hideNotice();
+            renderUsers();
+            hideInitialLoaderWhenReady();
+          })
+          .withFailureHandler(function (error) {
+            hidePageLoader();
+            showNotice(errorMessage(error, 'Daftar pengguna gagal dimuat.'));
+            showEmpty('Daftar pengguna tidak dapat dimuat.');
+          })
+          .getUsers(token);
+      }
+
+      function loadPageData() {
+        if (!token) {
+          hidePageLoader();
+          showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.');
+          showEmpty('Masuk kembali untuk memuat daftar pengguna.');
+          return;
+        }
+        if (!hasAppsScriptRunner()) {
+          hidePageLoader();
+          showNotice('Buka halaman ini melalui Web App Google Apps Script untuk memuat data pengguna.');
+          showEmpty('Data pengguna hanya dapat dimuat dari Web App.');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function (result) {
+            if (!result || !Array.isArray(result.users) || !Array.isArray(result.fleets)) {
+              hidePageLoader();
+              showNotice('Respons halaman pengguna tidak sesuai format yang diharapkan.');
+              showEmpty('Daftar pengguna tidak dapat dimuat.');
+              return;
+            }
+            if (typeof result.webAppUrl !== 'string' || !/^https:\/\//i.test(result.webAppUrl)) {
+              hidePageLoader();
+              showNotice('URL Web App tidak valid. Tautan navigasi belum dapat disiapkan.');
+              return;
+            }
+            appUrl = result.webAppUrl;
+            document.getElementById('home-link').href = routeUrl('beranda');
+            document.getElementById('fleet-link').href = routeUrl('tambah_armada');
+            document.getElementById('back-link').href = routeUrl('beranda');
+            document.getElementById('orders-link').href = routeUrl('pesanan');
+            users = result.users;
+            fleets = result.fleets;
+            usersReady = true;
+            fleetsReady = true;
+            fleetLoadError = '';
+            hideNotice();
+            renderUsers();
+            hidePageLoader();
+          })
+          .withFailureHandler(function (error) {
+            hidePageLoader();
+            fleetLoadError = errorMessage(error, 'Halaman pengguna gagal dimuat.');
+            showNotice(fleetLoadError);
+            showEmpty('Daftar pengguna tidak dapat dimuat.');
+          })
+          .getUsersPageData(token);
+      }
+
+      function renderUsers() {
+        userList.replaceChildren();
+        updateMetrics();
+        var query = document.getElementById('search-user').value.trim().toLowerCase();
+        var filtered = users.filter(function (user) {
+          var role = String(user.role || '').toLowerCase();
+          var matchesRole = activeFilter === 'all' ||
+            (activeFilter === 'driver' && role === 'driver') ||
+            (activeFilter === 'kernet' && role === 'kernet') ||
+            (activeFilter === 'admin' && (role === 'owner' || role === 'dispatcher'));
+          var matchesQuery = !query ||
+            String(user.nama || '').toLowerCase().indexOf(query) !== -1 ||
+            String(user.username || '').toLowerCase().indexOf(query) !== -1;
+          return matchesRole && matchesQuery;
+        });
+        document.getElementById('user-count').textContent = 'Menampilkan ' + filtered.length + ' dari ' + users.length;
+        if (!filtered.length) {
+          showEmpty(users.length ? 'Tidak ada pengguna yang cocok dengan pencarian atau filter.' : 'Belum ada pengguna terdaftar.');
+          return;
+        }
+        filtered.forEach(function (user, index) {
+          userList.appendChild(createUserCard(user, index));
+        });
+      }
+
+      function createUserCard(user, index) {
+        var role = String(user.role || '').toLowerCase();
+        var isAdmin = role === 'owner' || role === 'dispatcher';
+        var name = user.nama || 'Pengguna tanpa nama';
+        var card = makeElement('article', 'user-card');
+        var top = makeElement('div', 'user-card-top');
+        var identity = makeElement('div', 'user-identity');
+        identity.appendChild(makeElement('span', 'user-index', String(index + 1)));
+        var copy = makeElement('div', 'user-copy');
+        var nameLine = makeElement('div', 'user-name-line');
+        nameLine.appendChild(makeElement('h2', 'user-name', name));
+        var badge = makeElement('span', 'user-role' + (isAdmin ? ' admin' : ''));
+        badge.appendChild(makeElement('span', 'material-symbols-outlined', roleIcon(role)));
+        badge.appendChild(document.createTextNode(' ' + roleLabel(role)));
+        nameLine.appendChild(badge);
+        copy.appendChild(nameLine);
+        var handle = makeElement('p', 'user-handle');
+        handle.appendChild(makeElement('span', 'material-symbols-outlined', 'account_circle'));
+        handle.appendChild(document.createTextNode(' @' + (user.username || '—')));
+        copy.appendChild(handle);
+        if (user.aktif === false) copy.appendChild(makeElement('span', 'user-status', 'Akun Nonaktif'));
+        identity.appendChild(copy);
+        top.appendChild(identity);
+
+        var actions = makeElement('div', 'card-actions');
+        var currentUsername = currentUser ? String(currentUser.username || '').toLowerCase() : '';
+        var isCurrentUser = String(user.username || '').toLowerCase() === currentUsername;
+        var isProtectedOwner = role === 'owner';
+        var editButton = makeElement('button', 'icon-button');
+        editButton.type = 'button';
+        editButton.disabled = isCurrentUser || isProtectedOwner;
+        editButton.title = isCurrentUser ? 'Akun yang sedang digunakan tidak dapat diubah' :
+          (isProtectedOwner ? 'Akun owner dilindungi' : 'Edit akun dan armada');
+        editButton.setAttribute('aria-label', editButton.title + ': ' + name);
+        editButton.appendChild(makeElement('span', 'material-symbols-outlined', 'edit'));
+        if (!editButton.disabled) {
+          editButton.addEventListener('click', function () { openUserModal(user); });
+        }
+        actions.appendChild(editButton);
+        var deleteButton = makeElement('button', 'icon-button danger');
+        deleteButton.type = 'button';
+        deleteButton.disabled = isCurrentUser || isProtectedOwner;
+        deleteButton.title = isCurrentUser ? 'Akun yang sedang digunakan tidak dapat dihapus' :
+          (isProtectedOwner ? 'Akun owner dilindungi' : 'Hapus akun');
+        deleteButton.setAttribute('aria-label', deleteButton.title + ': ' + name);
+        deleteButton.appendChild(makeElement('span', 'material-symbols-outlined', isProtectedOwner ? 'lock' : 'delete'));
+        if (!deleteButton.disabled) {
+          deleteButton.addEventListener('click', function () { openDeleteModal(user); });
+        }
+        actions.appendChild(deleteButton);
+        top.appendChild(actions);
+        card.appendChild(top);
+
+        var info = makeElement('div', 'user-info');
+        var passwordRow = makeElement('div', 'user-password-row');
+        var passwordLabel = makeElement('span', 'user-password-label');
+        passwordLabel.appendChild(makeElement('span', 'material-symbols-outlined', 'key'));
+        passwordLabel.appendChild(document.createTextNode('Kata Sandi:'));
+        var passwordMask = makeElement('span', 'password-mask', '••••••••');
+        var passwordInfoButton = makeElement('button', 'password-info-button');
+        passwordInfoButton.type = 'button';
+        passwordInfoButton.title = 'Informasi kata sandi';
+        passwordInfoButton.setAttribute('aria-label', 'Mengapa kata sandi tidak dapat ditampilkan?');
+        passwordInfoButton.appendChild(makeElement('span', 'material-symbols-outlined', 'visibility'));
+        passwordInfoButton.addEventListener('click', function () {
+          showToast('Kata sandi tidak dapat ditampilkan karena disimpan dalam bentuk hash. Pilih Edit untuk mengatur kata sandi baru.');
+        });
+        passwordRow.append(passwordLabel, passwordMask, passwordInfoButton);
+        info.appendChild(passwordRow);
+        info.appendChild(makeElement('div', 'user-access-label', 'Hak Akses Armada:'));
+        var assignmentBadges = makeElement('div', 'fleet-assignments');
+        appendFleetBadges(assignmentBadges, user);
+        info.appendChild(assignmentBadges);
+        card.appendChild(info);
+        return card;
+      }
+
+      function appendFleetBadges(container, user) {
+        var role = String(user.role || '').toLowerCase();
+        if (role === 'owner' || role === 'dispatcher') {
+          container.appendChild(makeFleetBadge('Akses Semua Armada (' + fleets.length + ' Bus)', 'all_inclusive', '#006948'));
+          return;
+        }
+        var selectedIds = Array.isArray(user.fleetIds) ? user.fleetIds.map(String) : [];
+        var assignedFleets = fleets.filter(function (fleet) {
+          return selectedIds.indexOf(String(fleet.id)) !== -1;
+        });
+        if (!assignedFleets.length) {
+          container.appendChild(makeElement('span', 'fleet-assignment-empty', 'Belum ada armada ditugaskan'));
+          return;
+        }
+        assignedFleets.forEach(function (fleet) {
+          container.appendChild(makeFleetBadge(
+            (fleet.nama || 'Armada') + (fleet.kapasitas ? ' (' + fleet.kapasitas + ' Seat)' : ''),
+            '',
+            fleetColor(fleet)
+          ));
+        });
+      }
+
+      function makeFleetBadge(label, icon, color) {
+        var badge = makeElement('span', 'fleet-badge');
+        if (icon) badge.appendChild(makeElement('span', 'material-symbols-outlined', icon));
+        else {
+          var dot = makeElement('span', 'fleet-dot');
+          dot.style.backgroundColor = color;
+          badge.appendChild(dot);
+        }
+        badge.appendChild(document.createTextNode(label));
+        return badge;
+      }
+
+      function updateMetrics() {
+        var drivers = users.filter(function (user) {
+          var role = String(user.role || '').toLowerCase();
+          return (role === 'driver' || role === 'kernet') && user.aktif !== false;
+        }).length;
+        var admins = users.filter(function (user) {
+          var role = String(user.role || '').toLowerCase();
+          return role === 'owner' || role === 'dispatcher';
+        }).length;
+        document.getElementById('metric-total').textContent = users.length + ' User';
+        document.getElementById('metric-driver').textContent = drivers + ' Akun';
+        document.getElementById('metric-admin').textContent = admins + ' Admin';
+      }
+
+      function openUserModal(user) {
+        if (!token || !hasAppsScriptRunner()) {
+          showToast('Sesi atau koneksi Apps Script tidak tersedia.');
+          return;
+        }
+        if (!fleetsReady) {
+          showToast(fleetLoadError || 'Daftar armada belum siap. Coba beberapa saat lagi.');
+          return;
+        }
+        editingUser = user || null;
+        userForm.reset();
+        document.getElementById('user-id').value = editingUser ? editingUser.id : '';
+        document.getElementById('user-name').value = editingUser ? editingUser.nama || '' : '';
+        document.getElementById('user-username').value = editingUser ? editingUser.username || '' : '';
+        renderFleetOptions(editingUser ? editingUser.fleetIds : []);
+        setRole(editingUser ? editingUser.role : 'driver');
+        var passwordInput = document.getElementById('user-password');
+        passwordInput.value = '';
+        passwordInput.type = 'password';
+        passwordInput.required = !editingUser;
+        passwordInput.placeholder = editingUser ? 'Kosongkan jika tidak diubah' : 'Masukkan kata sandi';
+        document.getElementById('toggle-password').querySelector('.material-symbols-outlined').textContent = 'visibility';
+        document.getElementById('modal-title').textContent = editingUser ? 'Edit Data User' : 'Tambah User Baru';
+        document.getElementById('modal-icon').textContent = editingUser ? 'edit_note' : 'person_add';
+        document.getElementById('save-user-label').textContent = editingUser ? 'Simpan Perubahan' : 'Simpan Data';
+        document.getElementById('password-hint').textContent = editingUser
+          ? 'Kosongkan kata sandi jika tidak ingin menggantinya.'
+          : 'Demi keamanan, kata sandi tidak dapat dilihat setelah akun disimpan.';
+        userModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        document.getElementById('user-name').focus();
+      }
+
+      function closeUserModal() {
+        if (userModal.hidden || saveButton.disabled) return;
+        userModal.hidden = true;
+        document.body.style.overflow = '';
+        userForm.reset();
+        editingUser = null;
+      }
+
+      function setRole(role) {
+        var previousRole = document.getElementById('user-role').value;
+        var isDispatcher = role === 'dispatcher';
+        document.getElementById('user-role').value = role;
+        document.querySelectorAll('[data-role]').forEach(function (button) {
+          var selected = button.getAttribute('data-role') === role;
+          button.classList.toggle('selected', selected);
+          button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+        document.querySelectorAll('#fleet-checkbox-grid input[name="fleetId"]').forEach(function (checkbox) {
+          checkbox.disabled = isDispatcher;
+          if (isDispatcher) checkbox.checked = true;
+          else if (previousRole === 'dispatcher') checkbox.checked = false;
+        });
+        document.getElementById('select-all-fleets').disabled = isDispatcher;
+        document.getElementById('fleet-assignment-help').textContent = isDispatcher
+          ? 'Admin / Dispatcher otomatis memiliki akses ke semua armada.'
+          : (role === 'kernet'
+            ? 'Kernet hanya dapat melihat armada yang dipilih dan tidak dapat mencatat pesanan.'
+            : 'Driver hanya dapat melihat armada yang dipilih dan menambahkan pesanan.');
+        updateSelectAllLabel();
+      }
+
+      function renderFleetOptions(selectedIds) {
+        var container = document.getElementById('fleet-checkbox-grid');
+        var selected = Array.isArray(selectedIds) ? selectedIds.map(String) : [];
+        container.replaceChildren();
+        if (!fleets.length) {
+          container.appendChild(makeElement('span', 'fleet-option-empty', 'Belum ada armada yang terdaftar.'));
+          return;
+        }
+        fleets.forEach(function (fleet) {
+          var label = makeElement('label', 'fleet-option');
+          var checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.name = 'fleetId';
+          checkbox.value = String(fleet.id);
+          checkbox.checked = selected.indexOf(String(fleet.id)) !== -1;
+          checkbox.addEventListener('change', updateSelectAllLabel);
+          label.appendChild(checkbox);
+          var dot = makeElement('span', 'fleet-dot');
+          dot.style.backgroundColor = fleetColor(fleet);
+          label.appendChild(dot);
+          label.appendChild(makeElement(
+            'span',
+            'fleet-option-name',
+            (fleet.nama || 'Armada') + (fleet.kapasitas ? ' (' + fleet.kapasitas + ')' : '')
+          ));
+          container.appendChild(label);
+        });
+      }
+
+      function toggleAllFleets() {
+        var checkboxes = Array.prototype.slice.call(
+          document.querySelectorAll('#fleet-checkbox-grid input[name="fleetId"]:not(:disabled)')
+        );
+        var selectAll = checkboxes.some(function (checkbox) { return !checkbox.checked; });
+        checkboxes.forEach(function (checkbox) { checkbox.checked = selectAll; });
+        updateSelectAllLabel();
+      }
+
+      function updateSelectAllLabel() {
+        var checkboxes = Array.prototype.slice.call(
+          document.querySelectorAll('#fleet-checkbox-grid input[name="fleetId"]')
+        );
+        var allSelected = checkboxes.length > 0 && checkboxes.every(function (checkbox) { return checkbox.checked; });
+        var isDispatcher = document.getElementById('user-role').value === 'dispatcher';
+        document.getElementById('select-all-fleets').textContent = isDispatcher
+          ? 'Semua Dipilih'
+          : (allSelected ? 'Batalkan Semua' : 'Pilih Semua');
+      }
+
+      function fleetColor(fleet) {
+        var value = String(fleet.warna || '').trim();
+        if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+        var colors = [
+          { match: /merah|red/i, color: '#ba1a1a' },
+          { match: /biru|blue|sapphire/i, color: '#006194' },
+          { match: /kuning|amber/i, color: '#d99000' },
+          { match: /ungu|violet/i, color: '#883ad0' },
+          { match: /oranye|orange/i, color: '#ea580c' }
+        ];
+        var match = colors.filter(function (item) { return item.match.test(value || fleet.nama || ''); })[0];
+        return match ? match.color : '#006948';
+      }
+
+      function togglePassword() {
+        var input = document.getElementById('user-password');
+        var button = document.getElementById('toggle-password');
+        var visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-label', visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        button.querySelector('.material-symbols-outlined').textContent = visible ? 'visibility_off' : 'visibility';
+      }
+
+      function saveUser(event) {
+        event.preventDefault();
+        if (!userForm.reportValidity()) return;
+        if (!token || !hasAppsScriptRunner()) {
+          showToast('Sesi atau koneksi Apps Script tidak tersedia.');
+          return;
+        }
+        var role = document.getElementById('user-role').value;
+        var selectedFleetIds = Array.prototype.map.call(
+          document.querySelectorAll('#fleet-checkbox-grid input[name="fleetId"]:checked'),
+          function (checkbox) { return checkbox.value; }
+        );
+        if ((role === 'driver' || role === 'kernet') && !selectedFleetIds.length) {
+          showToast('Pilih minimal satu armada untuk akun ' + (role === 'kernet' ? 'Kernet' : 'driver') + '.');
+          return;
+        }
+        var payload = {
+          id: document.getElementById('user-id').value,
+          nama: document.getElementById('user-name').value.trim(),
+          username: document.getElementById('user-username').value.trim().replace(/^@/, ''),
+          password: document.getElementById('user-password').value,
+          role: role,
+          fleetIds: selectedFleetIds
+        };
+        var wasEditing = Boolean(editingUser);
+        saveButton.disabled = true;
+        document.getElementById('save-user-label').textContent = 'Menyimpan...';
+        google.script.run
+          .withSuccessHandler(function () {
+            saveButton.disabled = false;
+            closeUserModal();
+            showToast(wasEditing ? 'Perubahan akun berhasil disimpan.' : 'Akun pengguna berhasil dibuat.');
+            loadUsers();
+          })
+          .withFailureHandler(function (error) {
+            saveButton.disabled = false;
+            document.getElementById('save-user-label').textContent = editingUser ? 'Simpan Perubahan' : 'Simpan Data';
+            showToast(errorMessage(error, 'Akun gagal disimpan.'));
+          })
+          .saveUser(token, payload);
+      }
+
+      function openDeleteModal(user) {
+        targetDeleteUser = user;
+        document.getElementById('delete-copy').textContent =
+          'Hapus akun "' + (user.nama || user.username) + '"? Pengguna tersebut tidak dapat masuk kembali.';
+        deleteModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDeleteModal() {
+        if (deleteModal.hidden) return;
+        deleteModal.hidden = true;
+        targetDeleteUser = null;
+        document.body.style.overflow = '';
+      }
+
+      function deleteUser() {
+        if (!targetDeleteUser || !token || !hasAppsScriptRunner()) {
+          showToast('Sesi atau koneksi Apps Script tidak tersedia.');
+          return;
+        }
+        var button = document.getElementById('confirm-delete');
+        button.disabled = true;
+        button.textContent = 'Menghapus...';
+        google.script.run
+          .withSuccessHandler(function () {
+            button.disabled = false;
+            button.textContent = 'Ya, Hapus';
+            closeDeleteModal();
+            showToast('Pengguna berhasil dihapus.');
+            loadUsers();
+          })
+          .withFailureHandler(function (error) {
+            button.disabled = false;
+            button.textContent = 'Ya, Hapus';
+            showToast(errorMessage(error, 'Pengguna gagal dihapus.'));
+          })
+          .deleteUser(token, targetDeleteUser.id);
+      }
+
+      function routeUrl(page) {
+        if (!appUrl) return '?page=' + encodeURIComponent(page);
+        return appUrl + (appUrl.indexOf('?') === -1 ? '?' : '&') + 'page=' + encodeURIComponent(page);
+      }
+
+      function hasAppsScriptRunner() {
+        return Boolean(window.google && google.script && google.script.run);
+      }
+
+      function roleLabel(role) {
+        if (role === 'owner') return 'Owner Admin';
+        if (role === 'dispatcher') return 'Dispatcher Admin';
+        if (role === 'kernet') return 'Kernet';
+        return 'Driver';
+      }
+
+      function roleIcon(role) {
+        if (role === 'owner') return 'verified_user';
+        if (role === 'dispatcher') return 'admin_panel_settings';
+        if (role === 'kernet') return 'support_agent';
+        return 'drive_eta';
+      }
+
+      function makeElement(tag, className, text) {
+        var element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function showEmpty(message) {
+        userList.replaceChildren(makeElement('div', 'empty-state', message));
+        document.getElementById('user-count').textContent = '0 entri';
+      }
+
+      function showNotice(message) {
+        var notice = document.getElementById('page-notice');
+        notice.textContent = message;
+        notice.classList.add('show');
+      }
+
+      function hideNotice() {
+        var notice = document.getElementById('page-notice');
+        notice.textContent = '';
+        notice.classList.remove('show');
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove('show'); }, 2800);
+      }
+
+      function errorMessage(error, fallback) {
+        return error && error.message ? error.message : fallback;
+      }
+
+    })();
+  </script>
+</body>
+</html>

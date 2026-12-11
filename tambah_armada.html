@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8ff">
+  <title>Tambah Armada - Anggoro Trans</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://drive.google.com">
+  <link rel="preconnect" href="https://lh3.googleusercontent.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      color: #131b2e;
+      background: #e2e8f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "tnum" 1;
+      --surface: #faf8ff;
+      --surface-low: #f2f3ff;
+      --surface-mid: #eaedff;
+      --ink: #131b2e;
+      --muted: #3d4a42;
+      --outline: #bccac0;
+      --primary: #006948;
+      --primary-container: #00855d;
+      --red: #ba1a1a;
+      --blue: #006194;
+      --amber: #eab308;
+      --violet: #7e22ce;
+      --orange: #ea580c;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, .05), 0 1px 2px rgba(15, 23, 42, .03);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background: #e2e8f0;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .material-symbols-outlined {
+      display: inline-block;
+      font-family: "Material Symbols Outlined";
+      font-size: 24px;
+      font-style: normal;
+      font-weight: normal;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      position: relative;
+      width: min(100%, 412px);
+      min-height: 100vh;
+      margin: 0 auto;
+      overflow: clip;
+      background: var(--surface);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, .12);
+    }
+    .app-header {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 50%;
+      width: min(100%, 412px);
+      padding-top: env(safe-area-inset-top, 0px);
+      transform: translateX(-50%);
+      background: rgba(250, 248, 255, .94);
+      box-shadow: 0 1px 8px rgba(0, 0, 0, .04);
+      backdrop-filter: blur(16px);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 16px;
+    }
+    .brand { min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--primary);
+      background: rgba(0, 105, 72, .1);
+    }
+    .brand-icon .material-symbols-outlined { font-size: 20px; }
+    .brand-copy { min-width: 0; }
+    .brand-name {
+      display: block;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 19px;
+      letter-spacing: -.03em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .brand-location { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; line-height: 16px; }
+    .brand-location .material-symbols-outlined { color: var(--primary); font-size: 13px; }
+    .header-account { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+    .role-badge {
+      max-width: 110px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: var(--primary);
+      background: var(--surface-low);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .role-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--primary); }
+    .role-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-avatar {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(0, 105, 72, .17);
+      border-radius: 50%;
+      color: var(--primary);
+      background: #fff;
+      padding: 0;
+      cursor: pointer;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .account-avatar:hover { background: var(--surface-low); }
+    .account-avatar:active { transform: scale(.95); }
+    .account-avatar:disabled { cursor: wait; opacity: .65; }
+    .main-content {
+      min-height: 100vh;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 0 calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+    .page-top { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 10px; }
+    .page-heading { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+    .back-button {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      color: var(--ink);
+      background: var(--surface-low);
+      transition: background .16s ease, transform .16s ease;
+    }
+    .back-button:hover { background: var(--surface-mid); }
+    .back-button:active { transform: scale(.95); }
+    .page-title { margin: 0; color: var(--ink); font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em; }
+    .primary-button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 4px 8px rgba(0, 105, 72, .16);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .primary-button:hover { background: var(--primary-container); }
+    .primary-button:active { transform: scale(.99); }
+    .primary-button:disabled { cursor: wait; opacity: .7; }
+    .fleet-section { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 24px; }
+    .section-heading { min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px; }
+    .section-title-wrap { min-width: 0; display: flex; align-items: center; gap: 7px; }
+    .section-icon { color: var(--primary); font-size: 20px; }
+    .section-title { margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 22px; }
+    .fleet-count { flex: 0 0 auto; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .table-heading, .fleet-main {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: center;
+      gap: 8px;
+    }
+    .table-heading {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      background: var(--surface-mid);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 14px;
+    }
+    .col-no { grid-column: span 1; text-align: center; }
+    .col-photo { grid-column: span 3; }
+    .col-name { grid-column: span 4; min-width: 0; }
+    .col-seat { grid-column: span 2; text-align: center; }
+    .col-color { grid-column: span 2; text-align: right; }
+    .fleet-list { display: flex; flex-direction: column; gap: 8px; }
+    .fleet-row {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid rgba(15, 23, 42, .025);
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .16s ease;
+    }
+    .fleet-row:hover { box-shadow: 0 5px 14px rgba(15, 23, 42, .07); }
+    .row-index { color: var(--muted); font-size: 13px; font-weight: 700; text-align: center; }
+    .row-photo {
+      width: 100%;
+      max-width: 64px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 10px;
+      color: var(--primary);
+      background: var(--surface-mid);
+    }
+    .row-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .row-photo .material-symbols-outlined { font-size: 28px; }
+    .row-name { display: block; overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 700; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+    .row-plate {
+      max-width: 100%;
+      display: inline-block;
+      overflow: hidden;
+      margin-top: 3px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: var(--surface-low);
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      font-size: 11px;
+      line-height: 14px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .row-seat { display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .row-seat .material-symbols-outlined { color: var(--muted); font-size: 14px; }
+    .row-color-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .row-color-swatch {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+    }
+    .row-color-swatch::after { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.75); content: ""; }
+    .row-color-name { max-width: 62px; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .fleet-row-footer {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(242, 243, 255, .72);
+    }
+    .row-note { min-width: 0; display: inline-flex; align-items: center; gap: 5px; color: #68756e; font-size: 10px; line-height: 14px; }
+    .row-note .material-symbols-outlined { color: var(--primary); font-size: 14px; }
+    .row-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
+    .icon-button {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      transition: color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .icon-button:hover { color: var(--primary); background: rgba(0, 105, 72, .08); }
+    .icon-button:active { transform: scale(.92); }
+    .icon-button.danger:hover { color: var(--red); background: rgba(186, 26, 26, .08); }
+    .icon-button .material-symbols-outlined { font-size: 19px; }
+    .empty-state {
+      padding: 24px 14px;
+      border: 1px dashed var(--outline);
+      border-radius: 16px;
+      color: var(--muted);
+      background: rgba(255,255,255,.75);
+      font-size: 13px;
+      text-align: center;
+    }
+    .page-notice {
+      margin: 4px 16px 8px;
+      padding: 10px 12px;
+      border: 1px solid #f1c7bd;
+      border-radius: 12px;
+      color: #8f2d1f;
+      background: #fff5f2;
+      font-size: 12px;
+      line-height: 17px;
+    }
+    .bottom-nav {
+      position: fixed;
+      z-index: 20;
+      bottom: 0;
+      left: 50%;
+      width: min(100%, 412px);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      min-height: 64px;
+      padding: 4px 4px env(safe-area-inset-bottom, 0px);
+      transform: translateX(-50%);
+      border-top: 1px solid rgba(188, 202, 192, .35);
+      background: rgba(250, 248, 255, .96);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, .045);
+      backdrop-filter: blur(16px);
+    }
+    .nav-item {
+      min-width: 64px;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 0;
+      border-radius: 10px;
+      color: #536159;
+      background: transparent;
+      font-size: 10px;
+      line-height: 13px;
+      transition: color .16s ease, background .16s ease;
+    }
+    .nav-item:hover { background: rgba(0, 105, 72, .06); }
+    .nav-item .material-symbols-outlined { font-size: 22px; }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    .nav-item.active .material-symbols-outlined { font-variation-settings: "FILL" 1; }
+    .toast {
+      position: fixed;
+      z-index: 80;
+      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      width: max-content;
+      max-width: min(calc(100vw - 32px), 380px);
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: #fff;
+      background: #283044;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, .18);
+      font-size: 12px;
+      line-height: 17px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 8px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { background: #8f2d1f; }
+    .modal-overlay {
+      position: fixed;
+      z-index: 60;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: rgba(15, 23, 42, .5);
+    }
+    .modal-sheet {
+      width: min(100%, 412px);
+      max-height: 88vh;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 24px 24px 0 0;
+      background: #fff;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, .12);
+      animation: rise .2s ease-out;
+    }
+    @keyframes rise { from { transform: translateY(18px); opacity: .8; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #edf0f5;
+    }
+    .modal-heading { min-width: 0; display: flex; align-items: center; gap: 9px; }
+    .modal-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--primary); background: #eaf7f0; }
+    .modal-icon .material-symbols-outlined { font-size: 19px; }
+    .modal-title { margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 20px; }
+    .modal-subtitle { margin: 2px 0 0; color: #68756e; font-size: 10px; line-height: 14px; }
+    .close-button { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #536159; background: #f2f3f5; }
+    .close-button:hover { background: #e8ebee; }
+    .modal-body { flex: 1 1 auto; overflow-y: auto; padding: 14px 16px; overscroll-behavior: contain; }
+    .form-stack { display: flex; flex-direction: column; gap: 14px; }
+    .form-hint { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 8px 10px; border-radius: 10px; color: #56665d; background: var(--surface-low); font-size: 10px; line-height: 14px; }
+    .form-hint .material-symbols-outlined { flex: 0 0 auto; color: var(--primary); font-size: 15px; }
+    .field { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .field-label { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; color: #334155; font-size: 12px; font-weight: 600; line-height: 16px; }
+    .field-help { color: #68756e; font-size: 10px; font-weight: 400; text-align: right; }
+    .form-control {
+      width: 100%;
+      height: 44px;
+      min-width: 0;
+      padding: 0 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      font-size: 13px;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .form-control::placeholder { color: #94a3b8; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 105, 72, .12); }
+    .form-control[type="number"] { font-feature-settings: "tnum" 1; }
+    .photo-box { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 11px; border-radius: 16px; background: var(--surface-low); }
+    .photo-preview { position: relative; width: 100%; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 12px; color: var(--primary); background: var(--surface-mid); }
+    .photo-preview.is-cropping { touch-action: none; cursor: grab; }
+    .photo-preview.is-cropping.dragging { cursor: grabbing; }
+    .photo-preview img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+    .photo-preview .material-symbols-outlined { font-size: 44px; }
+    .photo-crop-hint { position: absolute; right: 7px; bottom: 7px; left: 7px; padding: 4px 7px; border-radius: 7px; color: #fff; background: rgba(15, 23, 42, .62); font-size: 9px; line-height: 13px; text-align: center; pointer-events: none; }
+    .photo-crop-controls { width: 100%; display: flex; align-items: flex-end; gap: 9px; }
+    .photo-crop-controls[hidden] { display: none; }
+    .photo-zoom-field { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .photo-zoom-heading { display: flex; justify-content: space-between; gap: 8px; }
+    .photo-zoom-field input { width: 100%; margin: 0; accent-color: var(--primary); }
+    .photo-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .small-button {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--ink);
+      background: #e2e7ff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .small-button .material-symbols-outlined { color: var(--primary); font-size: 15px; }
+    .hidden-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+    .color-card { display: flex; flex-direction: column; gap: 9px; padding: 11px; border-radius: 16px; background: var(--surface-low); }
+    .color-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .color-title { display: inline-flex; align-items: center; gap: 6px; color: #334155; font-size: 12px; font-weight: 600; }
+    .color-title .material-symbols-outlined { color: var(--primary); font-size: 18px; }
+    .color-preview-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); }
+    .color-preview-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--primary); }
+    .color-code { color: var(--ink); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .color-description { margin: 0; color: var(--muted); font-size: 10px; line-height: 14px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .swatch-button { height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; color: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); transition: transform .14s ease, outline .14s ease; }
+    .swatch-button:active { transform: scale(.92); }
+    .swatch-button.selected { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .swatch-button .material-symbols-outlined { font-size: 15px; }
+    .custom-color-label { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 9px; border: 1px solid #d5dce7; border-radius: 11px; color: var(--ink); background: #fff; font-size: 11px; font-weight: 600; }
+    .custom-color-label span { display: inline-flex; align-items: center; gap: 6px; }
+    .custom-color-label .material-symbols-outlined { color: var(--muted); font-size: 17px; }
+    .color-picker { width: 32px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; cursor: pointer; }
+    .fleet-type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .fleet-type-option { min-height: 40px; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid #edf0f5; border-radius: 11px; color: var(--ink); background: #fff; cursor: pointer; }
+    .fleet-type-option input { width: 15px; height: 15px; flex: 0 0 15px; margin: 0; accent-color: var(--primary); }
+    .fleet-type-option span { font-size: 10px; font-weight: 600; line-height: 13px; }
+    .modal-footer { flex: 0 0 auto; display: flex; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #e8ebef; background: #fff; box-shadow: 0 -4px 12px rgba(0, 0, 0, .045); }
+    .footer-button { min-height: 44px; flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 1px solid #d5dce3; border-radius: 11px; color: #46534b; background: #f8fafc; font-size: 12px; font-weight: 700; }
+    .footer-button.primary { border-color: var(--primary); color: #fff; background: var(--primary); }
+    .footer-button.primary:hover { background: var(--primary-container); }
+    .footer-button:disabled { cursor: wait; opacity: .65; }
+    @media (min-width: 413px) {
+      .modal-overlay { align-items: center; padding: 18px 0; }
+      .modal-sheet { max-height: min(88vh, 780px); border-radius: 20px; }
+    }
+    @media (max-width: 359px) {
+      .header-inner { padding-right: 12px; padding-left: 12px; }
+      .page-top, .fleet-section { padding-right: 12px; padding-left: 12px; }
+      .table-heading, .fleet-main { gap: 5px; }
+      .fleet-row { padding: 8px; }
+      .row-photo { height: 44px; }
+      .fleet-row-footer { padding-right: 6px; padding-left: 6px; }
+      .row-actions { gap: 0; }
+      .icon-button { width: 29px; }
+      .field-row { gap: 7px; }
+      .modal-header, .modal-body, .modal-footer { padding-right: 12px; padding-left: 12px; }
+    }
+    .page-loader {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 14px;
+      color: #006948;
+      background: rgba(250, 248, 255, .94);
+      transition: opacity .2s ease;
+    }
+    .page-loader.is-hidden { opacity: 0; pointer-events: none; }
+    .page-loader-spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid rgba(0, 105, 72, .16);
+      border-top-color: #006948;
+      border-radius: 50%;
+      animation: page-loader-spin .8s linear infinite;
+    }
+    .page-loader-label { font-size: 12px; font-weight: 600; }
+    @keyframes page-loader-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .page-loader-spinner { animation-duration: 1.8s; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-loader" id="page-loader" role="status" aria-live="polite">
+    <span class="page-loader-spinner" aria-hidden="true"></span>
+    <span class="page-loader-label">Memuat halaman...</span>
+  </div>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true"><span class="material-symbols-outlined">directions_bus</span></div>
+          <div class="brand-copy">
+            <span class="brand-name">ANGGORO TRANS</span>
+            <span class="brand-location">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <span>Jombang</span>
+              <span class="material-symbols-outlined" aria-hidden="true">keyboard_arrow_down</span>
+            </span>
+          </div>
+        </div>
+        <div class="header-account">
+          <span class="role-badge"><span class="role-dot"></span><span class="role-label" id="role-label">Admin</span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:14px">swap_horiz</span></span>
+          <button class="account-avatar" id="logout-button" type="button" aria-label="Keluar dari aplikasi" title="Keluar">
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="page-top" aria-labelledby="page-title">
+        <div class="page-heading">
+          <a class="back-button" id="back-link" href="#" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+          <h1 class="page-title" id="page-title">Tambah Armada</h1>
+        </div>
+        <button class="primary-button" id="open-add-modal" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+          <span>Tambah Armada Baru</span>
+        </button>
+      </section>
+
+      <div class="page-notice" id="page-notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="fleet-section" aria-labelledby="fleet-heading">
+        <div class="section-heading">
+          <div class="section-title-wrap">
+            <span class="material-symbols-outlined section-icon" aria-hidden="true">view_list</span>
+            <h2 class="section-title" id="fleet-heading">Daftar Armada Anggoro</h2>
+          </div>
+          <span class="fleet-count" id="fleet-count">Memuat...</span>
+        </div>
+        <div class="table-heading" aria-hidden="true">
+          <span class="col-no">No</span>
+          <span class="col-photo">Foto Bus</span>
+          <span class="col-name">Nama Armada</span>
+          <span class="col-seat" style="text-align:center">Seat</span>
+          <span class="col-color">Warna</span>
+        </div>
+        <div class="fleet-list" id="fleet-list" aria-live="polite">
+          <div class="empty-state">Memuat data armada...</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+      <a class="nav-item" id="home-link" href="#">
+        <span class="material-symbols-outlined" aria-hidden="true">home</span><span>Beranda</span>
+      </a>
+      <a class="nav-item active" id="armada-link" href="#" aria-current="page">
+        <span class="material-symbols-outlined" aria-hidden="true">directions_bus</span><span>Armada</span>
+      </a>
+      <a class="nav-item" id="user-link" href="?page=tambah_user">
+        <span class="material-symbols-outlined" aria-hidden="true">group_add</span><span>User</span>
+      </a>
+      <a class="nav-item" id="orders-link" href="?page=pesanan">
+        <span class="material-symbols-outlined" aria-hidden="true">book_online</span><span>Pesanan</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="modal-overlay" id="fleet-modal" hidden>
+    <form class="modal-sheet" id="fleet-form" novalidate>
+      <div class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-icon"><span class="material-symbols-outlined" id="modal-icon">add_circle</span></span>
+          <div>
+            <h2 class="modal-title" id="modal-title">Tambah Armada Baru</h2>
+            <p class="modal-subtitle" id="modal-subtitle">Isi detail armada bus operasional</p>
+          </div>
+        </div>
+        <button class="close-button" id="close-modal" type="button" aria-label="Tutup form"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-stack">
+          <p class="form-hint">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            <span>Foto disimpan di Google Drive dan dapat dilihat siapa pun yang memiliki tautannya. Saat edit, foto lama tetap dipakai kecuali Anda mengubah atau menggantinya.</span>
+          </p>
+
+          <div class="field">
+            <div class="field-label"><span>Foto Bus Armada</span><span class="field-help">PNG / JPG</span></div>
+            <div class="photo-box">
+              <div class="photo-preview" id="photo-crop-frame" aria-label="Pratinjau crop foto. Geser gambar untuk mengatur posisinya." tabindex="0">
+                <img id="photo-preview" alt="Pratinjau foto bus" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFeGqHKUecAh-FnCSkbbdK1aUNIRIkNdfePrf1r77QtxHa94fvbGKWRaX4EIuHrj2qApcylPZQQxFUj5YCIWoW13OUoNzXEHfYhAhOpWoWkGz1xXPntit_HHE6lYT0eOz_VAS2WH8RGhbHwT5kURhYAXF032gS8M3uaVmU5w1J-USqx-0gsW5XLECae6w68uS-8TK4a2_FmzF7Kr8IkwOElTGAoal4VuAOKOkb2O8">
+                <span class="photo-crop-hint" id="photo-crop-hint" hidden>Geser gambar untuk mengatur posisi bus</span>
+              </div>
+              <div class="photo-crop-controls" id="photo-crop-controls" hidden>
+                <label class="photo-zoom-field" for="photo-zoom">
+                  <span class="photo-zoom-heading"><span>Zoom</span><span id="photo-zoom-value">100%</span></span>
+                  <input id="photo-zoom" type="range" min="1" max="3" step="0.01" value="1">
+                </label>
+                <button class="small-button" id="reset-photo-crop" type="button"><span class="material-symbols-outlined" aria-hidden="true">center_focus_strong</span><span>Atur Ulang</span></button>
+              </div>
+              <div class="photo-actions">
+                <label class="small-button" for="photo-file"><span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span><span>Pilih Dari Galeri</span></label>
+                <input class="hidden-file" id="photo-file" type="file" accept="image/png,image/jpeg">
+                <button class="small-button" id="edit-saved-photo" type="button" hidden><span class="material-symbols-outlined" aria-hidden="true">crop</span><span>Atur Foto</span></button>
+                <button class="small-button" id="reset-photo" type="button"><span class="material-symbols-outlined" aria-hidden="true">restart_alt</span><span>Foto Preset</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="fleet-name">Nama Armada</label>
+              <input class="form-control" id="fleet-name" name="nama" type="text" placeholder="cth: BUS Hijau 3" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="fleet-plate">Nomor Plat Polisi</label>
+              <input class="form-control" id="fleet-plate" name="plat" type="text" placeholder="B 7200 XYZ" maxlength="20" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="fleet-capacity"><span>Kapasitas Kursi (Seat)</span><span class="field-help">Ketik angka manual</span></label>
+            <input class="form-control" id="fleet-capacity" name="kapasitas" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 50" required>
+          </div>
+
+          <section class="color-card" aria-labelledby="color-title">
+            <div class="color-card-top">
+              <span class="color-title" id="color-title"><span class="material-symbols-outlined" aria-hidden="true">palette</span>Warna Armada Bus</span>
+              <span class="color-preview-chip"><span class="color-preview-dot" id="color-preview-dot"></span><span class="color-code" id="color-code">Emerald</span></span>
+            </div>
+            <p class="color-description">Pilih warna cepat di bawah, atau gunakan pemilih warna.</p>
+            <div class="swatch-grid" id="swatch-grid">
+              <button class="swatch-button selected" type="button" data-color="#006948" data-name="Emerald" style="background:#006948" aria-label="Emerald" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">check</span></button>
+              <button class="swatch-button" type="button" data-color="#ba1a1a" data-name="Merah" style="background:#ba1a1a" aria-label="Merah" aria-pressed="false"></button>
+              <button class="swatch-button" type="button" data-color="#006194" data-name="Sapphire" style="background:#006194" aria-label="Biru Sapphire" aria-pressed="false"></button>
+              <button class="swatch-button" type="button" data-color="#eab308" data-name="Amber" style="background:#eab308" aria-label="Kuning Amber" aria-pressed="false"></button>
+              <button class="swatch-button" type="button" data-color="#7e22ce" data-name="Violet" style="background:#7e22ce" aria-label="Ungu Violet" aria-pressed="false"></button>
+              <button class="swatch-button" type="button" data-color="#ea580c" data-name="Oranye" style="background:#ea580c" aria-label="Oranye" aria-pressed="false"></button>
+            </div>
+            <label class="custom-color-label" for="custom-color">
+              <span><span class="material-symbols-outlined" aria-hidden="true">colorize</span>Pilih Warna Sesuka Hati</span>
+              <input class="color-picker" id="custom-color" type="color" value="#006948" aria-label="Pilih warna khusus">
+            </label>
+          </section>
+
+          <fieldset class="field" style="border:0;padding:0;margin:0">
+            <legend class="field-label" style="margin-bottom:7px">Jenis Armada *</legend>
+            <div class="fleet-type-grid">
+              <label class="fleet-type-option"><input type="radio" name="jenisArmada" value="BUS" checked required><span>BUS</span></label>
+              <label class="fleet-type-option"><input type="radio" name="jenisArmada" value="ELF" required><span>ELF</span></label>
+              <label class="fleet-type-option"><input type="radio" name="jenisArmada" value="HIACE" required><span>HIACE</span></label>
+              <label class="fleet-type-option"><input type="radio" name="jenisArmada" value="MOBIL" required><span>MOBIL</span></label>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="footer-button" id="cancel-modal" type="button">Batal</button>
+        <button class="footer-button primary" id="save-fleet" type="submit"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span id="save-label">Simpan Data Armada</span></button>
+      </div>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var token = '';
+      var appUrl = '';
+      var fleets = [];
+      var currentFleet = null;
+      var currentColor = '#006948';
+      var currentColorName = 'Emerald';
+      var selectedPhotoUrl = '';
+      var photoRemoved = false;
+      var photoCropSource = null;
+      var photoCropZoom = 1;
+      var photoCropLeft = 0;
+      var photoCropTop = 0;
+      var photoCropDrag = null;
+      var photoCropDirty = false;
+      var photoRequestId = 0;
+      var photoProcessing = false;
+      var toastTimer = null;
+      var canManage = false;
+      var defaultPhoto = 'https://lh3.googleusercontent.com/aida-public/AB6AXuDFeGqHKUecAh-FnCSkbbdK1aUNIRIkNdfePrf1r77QtxHa94fvbGKWRaX4EIuHrj2qApcylPZQQxFUj5YCIWoW13OUoNzXEHfYhAhOpWoWkGz1xXPntit_HHE6lYT0eOz_VAS2WH8RGhbHwT5kURhYAXF032gS8M3uaVmU5w1J-USqx-0gsW5XLECae6w68uS-8TK4a2_FmzF7Kr8IkwOElTGAoal4VuAOKOkb2O8';
+      var colors = [
+        { name: 'Emerald', hex: '#006948', filter: 'none', keys: ['hijau', 'emerald', 'giok', 'jade'] },
+        { name: 'Merah', hex: '#ba1a1a', filter: 'hue-rotate(280deg)', keys: ['merah', 'red', 'crimson'] },
+        { name: 'Sapphire', hex: '#006194', filter: 'hue-rotate(160deg)', keys: ['biru', 'blue', 'sapphire'] },
+        { name: 'Amber', hex: '#eab308', filter: 'hue-rotate(45deg)', keys: ['kuning', 'amber', 'yellow'] },
+        { name: 'Violet', hex: '#7e22ce', filter: 'hue-rotate(220deg)', keys: ['ungu', 'violet', 'purple'] },
+        { name: 'Oranye', hex: '#ea580c', filter: 'hue-rotate(35deg)', keys: ['oranye', 'orange'] }
+      ];
+
+      var fleetList = document.getElementById('fleet-list');
+      var fleetCount = document.getElementById('fleet-count');
+      var pageNotice = document.getElementById('page-notice');
+      var pageLoader = document.getElementById('page-loader');
+      var modal = document.getElementById('fleet-modal');
+      var form = document.getElementById('fleet-form');
+      var saveButton = document.getElementById('save-fleet');
+      var saveLabel = document.getElementById('save-label');
+
+      setAccountDisplay();
+      bindControls();
+      bindPageTransitions();
+      loadFleets();
+
+      function bindPageTransitions() {
+        document.addEventListener('click', function (event) {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          var link = event.target.closest ? event.target.closest('a[href]') : null;
+          if (!link || link.hasAttribute('download')) return;
+          var target = (link.getAttribute('target') || '').toLowerCase();
+          var href = link.getAttribute('href');
+          if ((target && target !== '_top' && target !== '_self') || !href || href === '#' || /^javascript:/i.test(href)) return;
+          pageLoader.classList.remove('is-hidden');
+          pageLoader.setAttribute('aria-hidden', 'false');
+        });
+      }
+
+      function hidePageLoader() {
+        pageLoader.classList.add('is-hidden');
+        pageLoader.setAttribute('aria-hidden', 'true');
+      }
+
+      function setAccountDisplay() {
+        try {
+          token = sessionStorage.getItem('anggoro.session') || '';
+          var rawUser = sessionStorage.getItem('anggoro.user');
+          var user = rawUser ? JSON.parse(rawUser) : null;
+          if (!user) {
+            document.getElementById('open-add-modal').hidden = true;
+            return;
+          }
+          var role = String(user.role || 'owner').toLowerCase();
+          var roleNames = { owner: 'Admin', dispatcher: 'Dispatcher', driver: 'Driver', kernet: 'Kernet' };
+          canManage = role === 'owner' || role === 'dispatcher';
+          document.getElementById('open-add-modal').hidden = !canManage;
+          document.getElementById('role-label').textContent = roleNames[role] || role;
+        } catch (error) {
+          showNotice('Data sesi pada browser tidak dapat dibaca. Silakan masuk kembali.');
+        }
+      }
+
+      function bindControls() {
+        document.getElementById('logout-button').addEventListener('click', logout);
+        document.getElementById('open-add-modal').addEventListener('click', function () {
+          openFleetForm(null);
+        });
+        document.getElementById('close-modal').addEventListener('click', closeFleetForm);
+        document.getElementById('cancel-modal').addEventListener('click', closeFleetForm);
+        modal.addEventListener('click', function (event) {
+          if (event.target === modal) closeFleetForm();
+        });
+        document.getElementById('back-link').addEventListener('click', followHomeLink);
+        document.getElementById('home-link').addEventListener('click', followHomeLink);
+        document.getElementById('armada-link').addEventListener('click', function (event) {
+          event.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('swatch-grid').addEventListener('click', function (event) {
+          var button = event.target.closest('[data-color]');
+          if (!button) return;
+          setColor(button.getAttribute('data-color'), button.getAttribute('data-name'));
+        });
+        document.getElementById('custom-color').addEventListener('input', function () {
+          setColor(this.value, this.value);
+        });
+        document.getElementById('photo-file').addEventListener('change', previewSelectedPhoto);
+        document.getElementById('edit-saved-photo').addEventListener('click', loadSavedPhotoForCrop);
+        document.getElementById('reset-photo').addEventListener('click', function () {
+          clearPhotoCropState();
+          selectedPhotoUrl = '';
+          photoRemoved = true;
+          document.getElementById('photo-preview').src = defaultPhoto;
+          document.getElementById('photo-file').value = '';
+          updateSavedPhotoEditorButton();
+        });
+        var cropFrame = document.getElementById('photo-crop-frame');
+        cropFrame.addEventListener('pointerdown', beginPhotoCropDrag);
+        cropFrame.addEventListener('pointermove', movePhotoCrop);
+        cropFrame.addEventListener('pointerup', endPhotoCropDrag);
+        cropFrame.addEventListener('pointercancel', endPhotoCropDrag);
+        document.getElementById('photo-zoom').addEventListener('input', function () {
+          photoCropDirty = true;
+          setPhotoCropZoom(Number(this.value));
+        });
+        document.getElementById('reset-photo-crop').addEventListener('click', function () {
+          photoCropDirty = true;
+          resetPhotoCrop();
+        });
+        form.addEventListener('submit', submitFleetForm);
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && !modal.hidden) closeFleetForm();
+        });
+      }
+
+      function logout() {
+        var button = document.getElementById('logout-button');
+        button.disabled = true;
+        var token;
+        try {
+          token = sessionStorage.getItem('anggoro.session') || '';
+        } catch (error) {
+          button.disabled = false;
+          showToast('Sesi browser tidak dapat diakses; logout belum selesai.', true);
+          return;
+        }
+
+        if (!hasAppsScriptRunner()) {
+          try {
+            sessionStorage.removeItem('anggoro.session');
+            sessionStorage.removeItem('anggoro.user');
+          } catch (error) {
+            button.disabled = false;
+            showToast('Sesi browser tidak dapat dihapus; logout belum selesai.', true);
+            return;
+          }
+          window.location.href = 'login.html';
+          return;
+        }
+
+        function handleFailure(error) {
+          button.disabled = false;
+          showToast('Logout gagal: ' + errorMessage(error, 'silakan coba lagi.'), true);
+        }
+
+        google.script.run
+          .withSuccessHandler(function (url) {
+            if (typeof url !== 'string' || !/^https:\/\//i.test(url)) {
+              handleFailure(new Error('URL halaman login tidak valid.'));
+              return;
+            }
+
+            function finishLogout() {
+              try {
+                sessionStorage.removeItem('anggoro.session');
+                sessionStorage.removeItem('anggoro.user');
+              } catch (error) {
+                handleFailure(error);
+                return;
+              }
+              window.top.location.href = url;
+            }
+
+            if (!token) {
+              finishLogout();
+              return;
+            }
+            google.script.run
+              .withSuccessHandler(finishLogout)
+              .withFailureHandler(handleFailure)
+              .logoutUser(token);
+          })
+          .withFailureHandler(handleFailure)
+          .getWebAppUrl();
+      }
+
+      function loadFleets() {
+        if (!token) {
+          hidePageLoader();
+          showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.');
+          return;
+        }
+        if (!hasAppsScriptRunner()) {
+          hidePageLoader();
+          showNotice('Buka halaman ini melalui Web App Google Apps Script untuk memuat data armada.');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function (result) {
+            if (!result || !Array.isArray(result.fleets)) {
+              hidePageLoader();
+              showNotice('Respons halaman armada tidak sesuai format yang diharapkan.');
+              return;
+            }
+            if (typeof result.webAppUrl !== 'string' || !/^https:\/\//i.test(result.webAppUrl)) {
+              hidePageLoader();
+              showNotice('URL Web App tidak valid. Tautan navigasi belum dapat disiapkan.');
+              return;
+            }
+            appUrl = result.webAppUrl;
+            document.getElementById('back-link').href = routeUrl('beranda');
+            document.getElementById('home-link').href = routeUrl('beranda');
+            document.getElementById('user-link').href = routeUrl('tambah_user');
+            document.getElementById('orders-link').href = routeUrl('pesanan');
+            hideNotice();
+            fleets = result.fleets;
+            renderFleets();
+            hidePageLoader();
+          })
+          .withFailureHandler(function (error) {
+            hidePageLoader();
+            showNotice(errorMessage(error, 'Daftar armada gagal dimuat.'));
+          })
+          .getFleetPageData(token);
+      }
+
+      function renderFleets() {
+        fleetList.replaceChildren();
+        fleetCount.textContent = fleets.length + ' Unit Terdaftar';
+        if (!fleets.length) {
+          appendEmpty('Belum ada data armada. Tekan "Tambah Armada Baru" untuk memulai.');
+          return;
+        }
+        fleets.forEach(function (fleet, index) {
+          fleetList.appendChild(createFleetRow(fleet, index));
+        });
+      }
+
+      function createFleetRow(fleet, index) {
+        var color = getColorInfo(fleet.warna, index);
+        var row = document.createElement('article');
+        row.className = 'fleet-row';
+        row.setAttribute('data-id', String(fleet.id || ''));
+
+        var main = document.createElement('div');
+        main.className = 'fleet-main';
+
+        var number = makeElement('div', 'row-index col-no', String(index + 1).padStart(2, '0'));
+        var photoCell = makeElement('div', 'col-photo');
+        var photo = makeElement('div', 'row-photo');
+        var image = document.createElement('img');
+        image.loading = 'lazy';
+        image.src = fleet.fotoThumbnailUrl || fleet.fotoUrl || defaultPhoto;
+        image.alt = fleet.nama ? 'Bus ' + fleet.nama : 'Foto bus armada';
+        image.style.filter = fleet.fotoUrl ? 'none' : color.filter;
+        image.addEventListener('error', function () {
+          photo.replaceChildren();
+          photo.appendChild(makeElement('span', 'material-symbols-outlined', 'directions_bus'));
+        });
+        photo.appendChild(image);
+        photoCell.appendChild(photo);
+
+        var nameCell = makeElement('div', 'col-name');
+        nameCell.appendChild(makeElement('span', 'row-name', fleet.nama || 'Armada tanpa nama'));
+        var plate = makeElement('span', 'row-plate', fleet.plat || 'Plat belum diisi');
+        plate.style.color = color.hex;
+        nameCell.appendChild(plate);
+
+        var seatCell = makeElement('div', 'col-seat');
+        var seat = makeElement('span', 'row-seat');
+        seat.appendChild(makeElement('span', 'material-symbols-outlined', 'airline_seat_recline_normal'));
+        seat.appendChild(document.createTextNode(String(fleet.kapasitas || '—')));
+        seatCell.appendChild(seat);
+
+        var colorCell = makeElement('div', 'col-color row-color-cell');
+        var swatch = makeElement('span', 'row-color-swatch');
+        swatch.style.backgroundColor = color.hex;
+        swatch.title = color.name;
+        colorCell.appendChild(swatch);
+        colorCell.appendChild(makeElement('span', 'row-color-name', color.name));
+
+        main.append(number, photoCell, nameCell, seatCell, colorCell);
+        row.appendChild(main);
+
+        var footer = makeElement('div', 'fleet-row-footer');
+        var featureNote = makeElement('span', 'row-note');
+        featureNote.appendChild(makeElement('span', 'material-symbols-outlined', 'info'));
+        featureNote.appendChild(document.createTextNode('Jenis armada: ' + (fleet.jenisArmada || 'BUS')));
+        footer.appendChild(featureNote);
+
+        var actions = makeElement('div', 'row-actions');
+        if (canManage) {
+          var editButton = makeElement('button', 'icon-button', '');
+          editButton.type = 'button';
+          editButton.setAttribute('aria-label', 'Edit ' + (fleet.nama || 'armada'));
+          editButton.title = 'Edit armada';
+          editButton.appendChild(makeElement('span', 'material-symbols-outlined', 'edit'));
+          editButton.addEventListener('click', function () { openFleetForm(fleet); });
+
+          var deleteButton = makeElement('button', 'icon-button danger', '');
+          deleteButton.type = 'button';
+          deleteButton.setAttribute('aria-label', 'Hapus ' + (fleet.nama || 'armada'));
+          deleteButton.title = 'Hapus armada';
+          deleteButton.appendChild(makeElement('span', 'material-symbols-outlined', 'delete'));
+          deleteButton.addEventListener('click', function () { deleteFleet(fleet); });
+          actions.append(editButton, deleteButton);
+        }
+        footer.appendChild(actions);
+        row.appendChild(footer);
+        return row;
+      }
+
+      function openFleetForm(fleet) {
+        if (!canManage) {
+          showToast('Akun ini tidak memiliki akses untuk mengelola armada.', true);
+          return;
+        }
+        currentFleet = fleet || null;
+        form.reset();
+        clearPhotoCropState();
+        selectedPhotoUrl = '';
+        photoRemoved = false;
+        document.getElementById('photo-file').value = '';
+        document.getElementById('edit-saved-photo').disabled = false;
+        document.getElementById('photo-preview').src = currentFleet && currentFleet.fotoUrl
+          ? currentFleet.fotoUrl
+          : defaultPhoto;
+        updateSavedPhotoEditorButton();
+        document.getElementById('modal-title').textContent = currentFleet ? 'Edit Data Armada' : 'Tambah Armada Baru';
+        document.getElementById('modal-subtitle').textContent = currentFleet
+          ? 'Ubah spesifikasi dan data unit bus'
+          : 'Isi detail armada bus operasional';
+        document.getElementById('modal-icon').textContent = currentFleet ? 'edit' : 'add_circle';
+        saveLabel.textContent = currentFleet ? 'Simpan Perubahan' : 'Simpan Data Armada';
+        document.getElementById('fleet-name').value = currentFleet ? currentFleet.nama || '' : '';
+        document.getElementById('fleet-plate').value = currentFleet ? currentFleet.plat || '' : '';
+        document.getElementById('fleet-capacity').value = currentFleet ? currentFleet.kapasitas || '' : '';
+        var savedType = currentFleet && currentFleet.jenisArmada ? String(currentFleet.jenisArmada).toUpperCase() : 'BUS';
+        document.querySelectorAll('input[name="jenisArmada"]').forEach(function (radio) {
+          radio.checked = radio.value === savedType;
+        });
+        var color = currentFleet ? getColorInfo(currentFleet.warna, 0) : colors[0];
+        setColor(color.hex, color.name);
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (currentFleet && currentFleet.fotoUrl) loadSavedPhotoForCrop();
+        document.getElementById('fleet-name').focus();
+      }
+
+      function closeFleetForm() {
+        if (saveButton.disabled) return;
+        modal.hidden = true;
+        document.body.style.overflow = '';
+        clearPhotoCropState();
+        currentFleet = null;
+      }
+
+      function submitFleetForm(event) {
+        event.preventDefault();
+        if (!canManage) {
+          showToast('Akun ini tidak memiliki akses untuk mengelola armada.', true);
+          return;
+        }
+        if (!token || !hasAppsScriptRunner()) {
+          showToast('Sesi atau koneksi Apps Script tidak tersedia.', true);
+          return;
+        }
+        if (!form.reportValidity()) return;
+        if (photoProcessing) {
+          showToast('Tunggu hingga gambar selesai dimuat sebelum menyimpan.', true);
+          return;
+        }
+        if (photoCropSource && photoCropDirty && !renderCroppedPhoto()) return;
+
+        var capacity = Number(document.getElementById('fleet-capacity').value);
+        if (!Number.isInteger(capacity) || capacity < 1) {
+          showToast('Kapasitas kursi harus berupa bilangan bulat lebih dari 0.', true);
+          return;
+        }
+        var selectedType = document.querySelector('input[name="jenisArmada"]:checked');
+        var payload = {
+          id: currentFleet ? currentFleet.id : '',
+          nama: document.getElementById('fleet-name').value.trim(),
+          plat: document.getElementById('fleet-plate').value.trim().toUpperCase(),
+          kapasitas: capacity,
+          status: currentFleet && currentFleet.status ? currentFleet.status : 'Tersedia',
+          warna: currentColorName,
+          model: currentFleet && currentFleet.model ? currentFleet.model : '',
+          jenisArmada: selectedType ? selectedType.value : '',
+          catatan: currentFleet && currentFleet.catatan ? currentFleet.catatan : '',
+          foto: selectedPhotoUrl,
+          hapusFoto: photoRemoved,
+          fasilitas: currentFleet && Array.isArray(currentFleet.fasilitas) ? currentFleet.fasilitas : []
+        };
+        var wasEditing = Boolean(currentFleet);
+        setFormBusy(true);
+        google.script.run
+          .withSuccessHandler(function (savedFleet) {
+            setFormBusy(false);
+            closeFleetForm();
+            showToast(wasEditing ? 'Perubahan armada berhasil disimpan.' : 'Armada berhasil ditambahkan.');
+            currentFleet = null;
+            loadFleets();
+          })
+          .withFailureHandler(function (error) {
+            setFormBusy(false);
+            showToast(errorMessage(error, 'Data armada gagal disimpan.'), true);
+          })
+          .saveFleet(token, payload);
+      }
+
+      function deleteFleet(fleet) {
+        if (!canManage || !token || !hasAppsScriptRunner()) {
+          showToast('Akun atau koneksi tidak memiliki akses untuk menghapus armada.', true);
+          return;
+        }
+        var name = fleet.nama || 'armada ini';
+        if (!window.confirm('Hapus "' + name + '" dari daftar armada?')) return;
+        google.script.run
+          .withSuccessHandler(function () {
+            showToast('Armada berhasil dihapus.');
+            loadFleets();
+          })
+          .withFailureHandler(function (error) {
+            showToast(errorMessage(error, 'Armada gagal dihapus.'), true);
+          })
+          .deleteFleet(token, fleet.id);
+      }
+
+      function setColor(hex, name) {
+        currentColor = hex;
+        currentColorName = name || hex;
+        document.getElementById('color-preview-dot').style.backgroundColor = hex;
+        document.getElementById('color-code').textContent = currentColorName;
+        document.getElementById('custom-color').value = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#006948';
+        document.querySelectorAll('#swatch-grid [data-color]').forEach(function (button) {
+          var selected = button.getAttribute('data-color').toLowerCase() === hex.toLowerCase();
+          button.classList.toggle('selected', selected);
+          button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          button.innerHTML = selected ? '<span class="material-symbols-outlined" aria-hidden="true">check</span>' : '';
+        });
+      }
+
+      function previewSelectedPhoto() {
+        var file = this.files && this.files[0];
+        var requestId = ++photoRequestId;
+        photoProcessing = false;
+        if (!file) return;
+        if (!/^image\/(png|jpeg)$/.test(file.type)) {
+          this.value = '';
+          showToast('Pilih file gambar PNG atau JPG.', true);
+          return;
+        }
+        if (file.size > 12582912) {
+          this.value = '';
+          showToast('Ukuran file foto maksimal 12 MB sebelum diproses.', true);
+          return;
+        }
+        photoProcessing = true;
+        var reader = new FileReader();
+        reader.onload = function (event) {
+          if (requestId !== photoRequestId) return;
+          var dataUrl = event.target.result;
+          var image = new Image();
+          image.onload = function () {
+            if (requestId !== photoRequestId) return;
+            photoProcessing = false;
+            photoCropSource = image;
+            photoCropDirty = true;
+            photoCropZoom = 1;
+            photoRemoved = false;
+            document.getElementById('photo-crop-frame').classList.add('is-cropping');
+            document.getElementById('photo-preview').src = dataUrl;
+            document.getElementById('photo-crop-controls').hidden = false;
+            document.getElementById('photo-crop-hint').hidden = false;
+            updateSavedPhotoEditorButton();
+            resetPhotoCrop();
+          };
+          image.onerror = function () {
+            if (requestId !== photoRequestId) return;
+            photoProcessing = false;
+            document.getElementById('photo-file').value = '';
+            showToast('File foto tidak dapat dibuka sebagai gambar.', true);
+          };
+          image.src = dataUrl;
+        };
+        reader.onerror = function () {
+          if (requestId !== photoRequestId) return;
+          photoProcessing = false;
+          document.getElementById('photo-file').value = '';
+          showToast('Foto tidak dapat dibaca oleh browser.', true);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearPhotoCropState() {
+        photoRequestId += 1;
+        photoProcessing = false;
+        photoCropSource = null;
+        photoCropDirty = false;
+        photoCropZoom = 1;
+        photoCropLeft = 0;
+        photoCropTop = 0;
+        photoCropDrag = null;
+        document.getElementById('photo-preview').removeAttribute('style');
+        document.getElementById('photo-crop-frame').classList.remove('dragging', 'is-cropping');
+        document.getElementById('photo-crop-controls').hidden = true;
+        document.getElementById('photo-crop-hint').hidden = true;
+        document.getElementById('photo-zoom').value = '1';
+        document.getElementById('photo-zoom-value').textContent = '100%';
+      }
+
+      function loadSavedPhotoForCrop() {
+        if (!currentFleet || !currentFleet.fotoUrl || photoProcessing || !token || !hasAppsScriptRunner()) {
+          showToast('Foto tersimpan tidak dapat dimuat untuk diedit.', true);
+          return;
+        }
+        var button = document.getElementById('edit-saved-photo');
+        var requestId = ++photoRequestId;
+        photoProcessing = true;
+        button.disabled = true;
+        button.hidden = true;
+        google.script.run
+          .withSuccessHandler(function (dataUrl) {
+            if (requestId !== photoRequestId) return;
+            if (typeof dataUrl !== 'string' || !/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(dataUrl)) {
+              photoProcessing = false;
+              button.disabled = false;
+              button.hidden = false;
+              showToast('Data foto tersimpan tidak valid.', true);
+              return;
+            }
+            var image = new Image();
+            image.onload = function () {
+              if (requestId !== photoRequestId) return;
+              photoProcessing = false;
+              photoCropSource = image;
+              photoCropDirty = false;
+              photoCropZoom = 1;
+              photoRemoved = false;
+              document.getElementById('photo-crop-frame').classList.add('is-cropping');
+              document.getElementById('photo-preview').src = dataUrl;
+              document.getElementById('photo-crop-controls').hidden = false;
+              document.getElementById('photo-crop-hint').hidden = false;
+              updateSavedPhotoEditorButton();
+              resetPhotoCrop();
+            };
+            image.onerror = function () {
+              if (requestId !== photoRequestId) return;
+              photoProcessing = false;
+              button.disabled = false;
+              button.hidden = false;
+              showToast('Foto tersimpan tidak dapat dibuka untuk diedit.', true);
+            };
+            image.src = dataUrl;
+          })
+          .withFailureHandler(function (error) {
+            if (requestId !== photoRequestId) return;
+            photoProcessing = false;
+            button.disabled = false;
+            button.hidden = false;
+            showToast(errorMessage(error, 'Foto tersimpan gagal dimuat.'), true);
+          })
+          .getFleetPhotoDataUrl(token, currentFleet.id);
+      }
+
+      function updateSavedPhotoEditorButton() {
+        var button = document.getElementById('edit-saved-photo');
+        button.hidden = !(currentFleet && currentFleet.fotoUrl && !photoRemoved && !photoCropSource && !selectedPhotoUrl);
+      }
+
+      function getPhotoCropLayout() {
+        if (!photoCropSource) return null;
+        var frame = document.getElementById('photo-crop-frame');
+        var frameWidth = frame.clientWidth;
+        var frameHeight = frame.clientHeight;
+        if (!frameWidth || !frameHeight) return null;
+        var scale = Math.max(
+          frameWidth / photoCropSource.naturalWidth,
+          frameHeight / photoCropSource.naturalHeight
+        ) * photoCropZoom;
+        return {
+          frameWidth: frameWidth,
+          frameHeight: frameHeight,
+          scale: scale,
+          imageWidth: photoCropSource.naturalWidth * scale,
+          imageHeight: photoCropSource.naturalHeight * scale
+        };
+      }
+
+      function clampPhotoCropPosition(layout) {
+        photoCropLeft = Math.min(0, Math.max(layout.frameWidth - layout.imageWidth, photoCropLeft));
+        photoCropTop = Math.min(0, Math.max(layout.frameHeight - layout.imageHeight, photoCropTop));
+      }
+
+      function renderPhotoCropPreview() {
+        var layout = getPhotoCropLayout();
+        if (!layout) return;
+        clampPhotoCropPosition(layout);
+        var preview = document.getElementById('photo-preview');
+        preview.style.width = layout.imageWidth + 'px';
+        preview.style.height = layout.imageHeight + 'px';
+        preview.style.left = photoCropLeft + 'px';
+        preview.style.top = photoCropTop + 'px';
+        document.getElementById('photo-zoom-value').textContent = Math.round(photoCropZoom * 100) + '%';
+      }
+
+      function setPhotoCropZoom(zoom) {
+        var previousLayout = getPhotoCropLayout();
+        if (!previousLayout) return;
+        var centerX = (previousLayout.frameWidth / 2 - photoCropLeft) / previousLayout.scale;
+        var centerY = (previousLayout.frameHeight / 2 - photoCropTop) / previousLayout.scale;
+        photoCropZoom = Math.min(3, Math.max(1, zoom));
+        var layout = getPhotoCropLayout();
+        photoCropLeft = layout.frameWidth / 2 - centerX * layout.scale;
+        photoCropTop = layout.frameHeight / 2 - centerY * layout.scale;
+        document.getElementById('photo-zoom').value = String(photoCropZoom);
+        renderPhotoCropPreview();
+      }
+
+      function resetPhotoCrop() {
+        if (!photoCropSource) return;
+        photoCropZoom = 1;
+        document.getElementById('photo-zoom').value = '1';
+        var layout = getPhotoCropLayout();
+        if (!layout) return;
+        photoCropLeft = (layout.frameWidth - layout.imageWidth) / 2;
+        photoCropTop = (layout.frameHeight - layout.imageHeight) / 2;
+        renderPhotoCropPreview();
+      }
+
+      function beginPhotoCropDrag(event) {
+        if (!photoCropSource || event.button !== 0) return;
+        event.preventDefault();
+        photoCropDrag = {
+          pointerId: event.pointerId,
+          clientX: event.clientX,
+          clientY: event.clientY,
+          left: photoCropLeft,
+          top: photoCropTop
+        };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        event.currentTarget.classList.add('dragging');
+      }
+
+      function movePhotoCrop(event) {
+        if (!photoCropDrag || photoCropDrag.pointerId !== event.pointerId) return;
+        photoCropDirty = true;
+        photoCropLeft = photoCropDrag.left + event.clientX - photoCropDrag.clientX;
+        photoCropTop = photoCropDrag.top + event.clientY - photoCropDrag.clientY;
+        renderPhotoCropPreview();
+      }
+
+      function endPhotoCropDrag(event) {
+        if (!photoCropDrag || photoCropDrag.pointerId !== event.pointerId) return;
+        photoCropDrag = null;
+        document.getElementById('photo-crop-frame').classList.remove('dragging');
+      }
+
+      function renderCroppedPhoto() {
+        var layout = getPhotoCropLayout();
+        if (!layout) {
+          showToast('Pratinjau crop foto belum siap. Coba pilih ulang foto.', true);
+          return false;
+        }
+        var sourceWidth = layout.frameWidth / layout.scale;
+        var sourceHeight = layout.frameHeight / layout.scale;
+        var sourceX = Math.max(0, Math.min(photoCropSource.naturalWidth - sourceWidth, -photoCropLeft / layout.scale));
+        var sourceY = Math.max(0, Math.min(photoCropSource.naturalHeight - sourceHeight, -photoCropTop / layout.scale));
+        var outputWidth = Math.max(1, Math.min(1280, Math.round(sourceWidth)));
+        var outputHeight = Math.max(1, Math.round(outputWidth * sourceHeight / sourceWidth));
+        var canvas = document.createElement('canvas');
+        canvas.width = outputWidth;
+        canvas.height = outputHeight;
+        var context = canvas.getContext('2d');
+        if (!context) {
+          showToast('Browser tidak dapat memproses crop foto.', true);
+          return false;
+        }
+        context.drawImage(
+          photoCropSource,
+          sourceX,
+          sourceY,
+          sourceWidth,
+          sourceHeight,
+          0,
+          0,
+          outputWidth,
+          outputHeight
+        );
+        selectedPhotoUrl = canvas.toDataURL('image/jpeg', 0.78);
+        if (selectedPhotoUrl.length > 1400000) {
+          selectedPhotoUrl = canvas.toDataURL('image/jpeg', 0.55);
+        }
+        if (selectedPhotoUrl.length > 1400000) {
+          selectedPhotoUrl = '';
+          showToast('Foto masih terlalu besar setelah diproses. Pilih foto yang lebih kecil.', true);
+          return false;
+        }
+        photoRemoved = false;
+        return true;
+      }
+
+      function getColorInfo(value, index) {
+        var text = String(value || '').trim();
+        var lower = text.toLowerCase();
+        if (/^#[0-9a-f]{6}$/i.test(text)) return { name: text.toUpperCase(), hex: text, filter: 'none' };
+        for (var i = 0; i < colors.length; i++) {
+          if (colors[i].keys.some(function (key) { return lower.indexOf(key) !== -1; })) return colors[i];
+          if (lower === colors[i].name.toLowerCase()) return colors[i];
+        }
+        return text ? { name: text, hex: colors[index % colors.length].hex, filter: colors[index % colors.length].filter } : colors[index % colors.length];
+      }
+
+      function routeUrl(page) {
+        if (!appUrl) return '?page=' + encodeURIComponent(page);
+        return appUrl + (appUrl.indexOf('?') === -1 ? '?' : '&') + 'page=' + encodeURIComponent(page);
+      }
+
+      function followHomeLink(event) {
+        if (!appUrl) {
+          event.preventDefault();
+          showToast('Alamat Web App belum tersedia. Buka halaman ini dari Web App.', true);
+        }
+      }
+
+      function hasAppsScriptRunner() {
+        return Boolean(window.google && google.script && google.script.run);
+      }
+
+      function setFormBusy(busy) {
+        saveButton.disabled = busy;
+        document.getElementById('close-modal').disabled = busy;
+        document.getElementById('cancel-modal').disabled = busy;
+        saveLabel.textContent = busy ? 'Menyimpan...' : (currentFleet ? 'Simpan Perubahan' : 'Simpan Data Armada');
+      }
+
+      function makeElement(tag, className, text) {
+        var element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function appendEmpty(message) {
+        fleetList.appendChild(makeElement('div', 'empty-state', message));
+      }
+
+      function showNotice(message) {
+        pageNotice.textContent = message;
+        pageNotice.hidden = false;
+      }
+
+      function hideNotice() {
+        pageNotice.textContent = '';
+        pageNotice.hidden = true;
+      }
+
+      function showToast(message, isError) {
+        var toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.toggle('error', Boolean(isError));
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove('show'); }, 2800);
+      }
+
+      function errorMessage(error, fallback) {
+        return error && error.message ? error.message : fallback;
+      }
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1961 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8ff">
+  <title>Detail Armada - Anggoro Trans</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://drive.google.com">
+  <link rel="preconnect" href="https://lh3.googleusercontent.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+      color: #131b2e;
+      background: #e2e8f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "tnum" 1;
+      --surface: #faf8ff;
+      --surface-low: #f2f3ff;
+      --surface-mid: #eaedff;
+      --ink: #131b2e;
+      --muted: #3d4a42;
+      --outline: #bccac0;
+      --primary: #006948;
+      --primary-container: #00855d;
+      --mint: #6cf8bb;
+      --blue: #006194;
+      --amber: #d97706;
+      --red: #ba1a1a;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, .05), 0 1px 2px rgba(15, 23, 42, .03);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background: #e2e8f0;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .material-symbols-outlined {
+      font-family: "Material Symbols Outlined";
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      position: relative;
+      width: min(100%, 412px);
+      min-height: 100vh;
+      margin: 0 auto;
+      overflow: clip;
+      background: var(--surface);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, .12);
+    }
+    .app-header {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 50%;
+      width: min(100%, 412px);
+      padding-top: env(safe-area-inset-top, 0px);
+      transform: translateX(-50%);
+      background: rgba(250, 248, 255, .94);
+      box-shadow: 0 1px 8px rgba(0, 0, 0, .04);
+      backdrop-filter: blur(16px);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 16px;
+    }
+    .brand { min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--primary);
+      background: rgba(0, 105, 72, .1);
+    }
+    .brand-icon .material-symbols-outlined { font-size: 20px; }
+    .brand-copy { min-width: 0; }
+    .brand-name {
+      display: block;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 19px;
+      letter-spacing: -.03em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .brand-location { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; line-height: 16px; }
+    .brand-location .material-symbols-outlined { color: var(--primary); font-size: 13px; }
+    .header-account { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+    .role-badge {
+      max-width: 110px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: var(--primary);
+      background: var(--surface-low);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .role-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--primary); }
+    .role-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-avatar {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(0, 105, 72, .17);
+      border-radius: 50%;
+      color: var(--primary);
+      background: #fff;
+      padding: 0;
+      cursor: pointer;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .account-avatar:hover { background: var(--surface-low); }
+    .account-avatar:active { transform: scale(.95); }
+    .account-avatar:disabled { cursor: wait; opacity: .65; }
+    .main-content {
+      width: 100%;
+      min-height: 100vh;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 0 calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+    .page-top {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px 8px;
+    }
+    .page-heading { min-width: 0; display: flex; align-items: center; gap: 10px; }
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: var(--ink);
+      background: var(--surface-low);
+      transition: background .15s, transform .15s;
+    }
+    .icon-button:hover { background: var(--surface-mid); }
+    .icon-button:active { transform: scale(.95); }
+    .page-overline {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      line-height: 14px;
+      text-transform: uppercase;
+    }
+    .page-title {
+      overflow: hidden;
+      margin: 1px 0 0;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 24px;
+      letter-spacing: -.025em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .operation-status {
+      flex: 0 0 auto;
+      max-width: 125px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: #005137;
+      background: rgba(0, 105, 72, .1);
+      font-size: 10px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .operation-status.unavailable { color: #9a5b00; background: #fffbeb; }
+    .operation-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--primary); }
+    .operation-status.unavailable .operation-dot { background: var(--amber); }
+    .page-notice {
+      display: none;
+      margin: 8px 16px;
+      padding: 10px 12px;
+      border: 1px solid #f2b8b5;
+      border-radius: 12px;
+      color: #93000a;
+      background: #ffdad6;
+      font-size: 12px;
+      line-height: 17px;
+    }
+    .page-notice.show { display: block; }
+    .page-notice a { margin-left: 4px; color: #7d0008; font-weight: 700; text-decoration: underline; }
+    .page-notice.info { border-color: #baead4; color: #005137; background: #ecfdf5; }
+    .hero-card {
+      overflow: hidden;
+      margin: 4px 16px 0;
+      border: 1px solid rgba(15, 23, 42, .035);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: var(--shadow-card);
+    }
+    .hero-image {
+      position: relative;
+      height: 176px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #dce1e8 0%, #b8c0ca 52%, #283044 100%);
+    }
+    .hero-bus-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: var(--fleet-filter, none);
+    }
+    .hero-image::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(19, 27, 46, .06) 0%, transparent 42%, rgba(19, 27, 46, .82) 100%);
+      content: "";
+      pointer-events: none;
+    }
+    .hero-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      color: var(--fleet-color, var(--primary));
+    }
+    .hero-fallback .material-symbols-outlined { font-size: 100px; }
+    .hero-image-badge {
+      position: absolute;
+      z-index: 1;
+      top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 10px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 15px;
+      white-space: nowrap;
+    }
+    .hero-image-badge .material-symbols-outlined { color: var(--primary); font-size: 16px; }
+    .plate-badge { left: 12px; }
+    .seat-badge { right: 12px; }
+    .hero-title-area {
+      position: absolute;
+      z-index: 1;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      color: #fff;
+    }
+    .hero-title-copy { min-width: 0; }
+    .hero-name {
+      overflow: hidden;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 26px;
+      letter-spacing: -.02em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hero-model {
+      overflow: hidden;
+      margin: 1px 0 0;
+      color: rgba(255, 255, 255, .82);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 15px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hero-class {
+      flex: 0 0 auto;
+      max-width: 105px;
+      overflow: hidden;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: #005137;
+      background: var(--mint);
+      font-size: 10px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hero-actions {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 12px 13px;
+      background: #fff;
+    }
+    .facilities-section {
+      margin: 12px 16px 0;
+      padding: 13px;
+      border: 1px solid rgba(15, 23, 42, .035);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: var(--shadow-card);
+    }
+    .facilities-title { margin: 0 0 9px; color: var(--ink); font-size: 13px; font-weight: 700; }
+    .facility-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .facility-chip {
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: #005137;
+      background: #ecfdf5;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .facility-empty { color: var(--muted); font-size: 11px; }
+    .primary-button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 105, 72, .15);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .15s, transform .15s;
+    }
+    .primary-button:hover { background: var(--primary-container); }
+    .primary-button:active { transform: scale(.98); }
+    .primary-button:disabled { opacity: .65; cursor: wait; }
+    .primary-button .material-symbols-outlined { font-size: 18px; }
+    .calendar-section { margin: 16px 16px 0; }
+    .calendar-card {
+      padding: 10px 12px;
+      border: 1px solid rgba(188, 202, 192, .45);
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: var(--shadow-card);
+    }
+    .month-header {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .month-button {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 11px;
+      color: var(--ink);
+      background: var(--surface-low);
+      transition: background .15s, transform .15s;
+    }
+    .month-button:hover { background: var(--surface-mid); }
+    .month-button:active { transform: scale(.94); }
+    .month-button .material-symbols-outlined { font-size: 20px; }
+    .month-label {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .month-label .material-symbols-outlined { color: var(--primary); font-size: 19px; }
+    .month-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .orders-section { margin: 24px 16px 0; }
+    .orders-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .orders-title {
+      min-width: 0;
+      overflow: hidden;
+      margin: 0;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 22px;
+      letter-spacing: -.02em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .order-count {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: var(--primary);
+      background: rgba(0, 105, 72, .1);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .orders-card {
+      overflow: hidden;
+      border: 1px solid rgba(188, 202, 192, .45);
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: var(--shadow-card);
+    }
+    .orders-header, .order-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 42fr) minmax(0, 32fr) minmax(48px, 16fr) 34px;
+      align-items: center;
+      gap: 4px;
+    }
+    .orders-header {
+      min-height: 38px;
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--surface-mid);
+      color: var(--muted);
+      background: rgba(242, 243, 255, .84);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .order-row {
+      min-height: 82px;
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(234, 237, 255, .8);
+    }
+    .order-row.blank { min-height: 34px; padding-top: 5px; padding-bottom: 5px; }
+    .order-row:last-child { border-bottom: 0; }
+    .order-renter { min-width: 0; }
+    .order-index {
+      padding-top: 1px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .order-renter-copy, .order-destination { min-width: 0; }
+    .order-name, .order-group, .order-route, .order-dates {
+      display: block;
+      overflow: hidden;
+      margin: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .order-name { color: var(--ink); font-size: 11px; font-weight: 700; line-height: 15px; }
+    .order-group { margin-top: 2px; color: var(--muted); font-size: 9px; line-height: 13px; }
+    .order-fleet-tag {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      margin-top: 4px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: #005137;
+      background: rgba(108, 248, 187, .5);
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .order-dates { color: var(--ink); font-size: 10px; font-weight: 700; line-height: 14px; }
+    .order-route { margin-top: 2px; color: var(--muted); font-size: 9px; line-height: 13px; }
+    .order-status { display: block; overflow: hidden; margin-top: 3px; font-size: 9px; font-weight: 700; line-height: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .order-status.lunas { color: var(--primary); }
+    .order-status.dp { color: var(--amber); }
+    .order-status.menunggu { color: var(--blue); }
+    .order-status.cancelled { color: var(--red); }
+    .order-departure { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .order-time { color: var(--ink); font-size: 11px; font-weight: 700; line-height: 15px; }
+    .order-period { max-width: 100%; overflow: hidden; margin-top: 2px; padding: 3px 5px; border-radius: 5px; color: #005137; background: rgba(108, 248, 187, .45); font-size: 8px; font-weight: 700; line-height: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .order-period.siang, .order-period.sore { color: #004b73; background: #dceeff; }
+    .order-period.malam { color: var(--muted); background: #e2e7ff; }
+    .view-order-button {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: var(--ink);
+      background: var(--surface-low);
+    }
+    .view-order-button:hover { color: var(--primary); background: rgba(0, 105, 72, .1); }
+    .view-order-button .material-symbols-outlined { font-size: 17px; }
+    .orders-empty { padding: 26px 14px; color: var(--muted); font-size: 12px; line-height: 18px; text-align: center; }
+    .bottom-nav {
+      position: fixed;
+      z-index: 20;
+      bottom: 0;
+      left: 50%;
+      width: min(100%, 412px);
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateX(-50%);
+      border-top: 1px solid rgba(188, 202, 192, .35);
+      background: rgba(250, 248, 255, .96);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, .06);
+      backdrop-filter: blur(16px);
+    }
+    .nav-item {
+      min-width: 58px;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 10px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .nav-item .material-symbols-outlined { font-size: 23px; }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    .nav-item:active { background: var(--surface-low); }
+    .nav-item.disabled { cursor: default; opacity: .8; }
+    .toast {
+      position: fixed;
+      z-index: 60;
+      top: calc(76px + env(safe-area-inset-top, 0px));
+      right: 16px;
+      left: 16px;
+      max-width: 380px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: #fff;
+      background: #283044;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, .18);
+      font-size: 12px;
+      line-height: 17px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal-backdrop {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      background: rgba(15, 23, 42, .62);
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-panel {
+      width: min(100%, 412px);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 24px 24px 0 0;
+      background: #fff;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, .24);
+    }
+    .modal-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--surface-mid);
+    }
+    .modal-title-wrap { min-width: 0; display: flex; align-items: center; gap: 9px; }
+    .modal-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--primary);
+      background: rgba(0, 105, 72, .1);
+    }
+    .modal-title { margin: 0; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 20px; }
+    .modal-subtitle { display: block; overflow: hidden; margin-top: 1px; color: var(--muted); font-size: 10px; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
+    .modal-body { flex: 1 1 auto; overflow-y: auto; padding: 14px 16px; }
+    .detail-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 11px;
+      border: 1px solid var(--surface-mid);
+      border-radius: 13px;
+      background: rgba(242, 243, 255, .72);
+    }
+    .detail-summary-item { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .detail-summary-item:last-child { align-items: flex-end; text-align: right; }
+    .detail-caption { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .detail-value { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 700; line-height: 18px; text-overflow: ellipsis; }
+    .detail-value.primary { color: var(--primary); }
+    .detail-block {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 10px;
+      padding: 12px;
+      border: 1px solid var(--surface-mid);
+      border-radius: 13px;
+      background: #fff;
+    }
+    .detail-block-heading { display: flex; align-items: center; gap: 7px; color: var(--primary); font-size: 11px; font-weight: 700; }
+    .detail-block-heading .material-symbols-outlined { font-size: 17px; }
+    .detail-block-content { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .detail-field { min-width: 0; }
+    .detail-field.full { grid-column: 1 / -1; }
+    .detail-field-label { display: block; color: var(--muted); font-size: 9px; font-weight: 600; line-height: 13px; }
+    .detail-field-value { display: block; overflow-wrap: anywhere; margin-top: 2px; color: var(--ink); font-size: 11px; font-weight: 700; line-height: 16px; }
+    .detail-field-value.notes { font-weight: 500; }
+    .whatsapp-link { display: inline-flex; align-items: center; gap: 5px; color: var(--primary); font-size: 10px; font-weight: 700; }
+    .whatsapp-link .material-symbols-outlined { font-size: 15px; }
+    .modal-footer {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 8px;
+      padding: 11px 16px calc(11px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--surface-mid);
+      background: rgba(242, 243, 255, .72);
+    }
+    .secondary-button, .danger-button {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .secondary-button { color: var(--ink); background: var(--surface-mid); }
+    .danger-button { color: #93000a; background: #ffdad6; }
+    .modal-footer .secondary-button { flex: 1; }
+    .modal-footer .primary-button { flex: 2; min-height: 42px; }
+    .form-grid { display: grid; gap: 11px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .form-field { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .form-label { color: var(--muted); font-size: 11px; font-weight: 600; line-height: 15px; }
+    .form-control {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid var(--outline);
+      border-radius: 11px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      font-size: 12px;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 105, 72, .12); }
+    .time-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 5px; }
+    .time-picker .form-control { padding-right: 5px; padding-left: 7px; }
+    .time-separator { color: var(--muted); font-size: 13px; font-weight: 700; }
+    textarea.form-control { min-height: 70px; resize: vertical; }
+    .form-hint { color: var(--muted); font-size: 10px; line-height: 14px; }
+    .remaining-amount { padding: 11px; border-radius: 11px; color: var(--primary); background: var(--surface-low); font-size: 11px; font-weight: 700; }
+    .confirm-panel { width: min(100% - 32px, 360px); align-self: center; margin: auto; border-radius: 18px; }
+    .confirm-content { padding: 20px 18px 16px; text-align: center; }
+    .confirm-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      color: var(--red);
+      background: #ffdad6;
+    }
+    .confirm-icon .material-symbols-outlined { font-size: 27px; }
+    .confirm-title { margin: 0; color: var(--ink); font-size: 17px; font-weight: 700; }
+    .confirm-copy { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 18px; }
+    .confirm-target { overflow: hidden; margin-top: 11px; padding: 8px 10px; border-radius: 9px; color: var(--muted); background: var(--surface-low); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .conflict-icon { color: #9a5b00; background: #ffefc2; }
+    .conflict-target { max-height: 180px; overflow-y: auto; overflow-wrap: anywhere; text-align: left; white-space: pre-line; }
+    .confirm-footer { display: flex; gap: 8px; padding: 11px; border-top: 1px solid var(--surface-mid); background: rgba(242, 243, 255, .72); }
+    .confirm-footer > * { flex: 1; }
+    @media (min-width: 520px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-panel { max-height: 90vh; border-radius: 20px; }
+    }
+    @media (max-width: 359px) {
+      .header-inner { padding-right: 12px; padding-left: 12px; }
+      .page-top { padding-right: 12px; padding-left: 12px; }
+      .page-notice { margin-right: 12px; margin-left: 12px; }
+      .hero-card, .facilities-section, .calendar-section, .orders-section { margin-right: 12px; margin-left: 12px; }
+      .calendar-card { padding: 10px; }
+      .calendar-legend { padding-right: 6px; padding-left: 6px; }
+      .legend-item { gap: 3px; }
+      .legend-item span:last-child { font-size: 8px; }
+      .orders-header, .order-row { grid-template-columns: 24px minmax(0, 42fr) minmax(0, 32fr) minmax(44px, 16fr) 31px; }
+      .order-row { padding-right: 6px; padding-left: 6px; }
+    }
+    .page-loader {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 14px;
+      color: #006948;
+      background: rgba(250, 248, 255, .94);
+      transition: opacity .2s ease;
+    }
+    .page-loader.is-hidden { opacity: 0; pointer-events: none; }
+    .page-loader-spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid rgba(0, 105, 72, .16);
+      border-top-color: #006948;
+      border-radius: 50%;
+      animation: page-loader-spin .8s linear infinite;
+    }
+    .page-loader-label { font-size: 12px; font-weight: 600; }
+    @keyframes page-loader-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .page-loader-spinner { animation-duration: 1.8s; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-loader" id="page-loader" role="status" aria-live="polite">
+    <span class="page-loader-spinner" aria-hidden="true"></span>
+    <span class="page-loader-label">Memuat halaman...</span>
+  </div>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true"><span class="material-symbols-outlined">directions_bus</span></div>
+          <div class="brand-copy">
+            <span class="brand-name">ANGGORO TRANS</span>
+            <span class="brand-location">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <span>Jombang</span>
+              <span class="material-symbols-outlined" aria-hidden="true">keyboard_arrow_down</span>
+            </span>
+          </div>
+        </div>
+        <div class="header-account">
+          <span class="role-badge"><span class="role-dot"></span><span class="role-text" id="role-label">Admin</span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:14px">swap_horiz</span></span>
+          <button class="account-avatar" id="logout-button" type="button" aria-label="Keluar dari aplikasi" title="Keluar">
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="page-top">
+        <div class="page-heading">
+          <a class="icon-button" id="back-link" href="#" aria-label="Kembali ke Beranda">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="page-heading-copy">
+            <span class="page-overline">Detail Armada</span>
+            <h1 class="page-title" id="page-title">Memuat armada...</h1>
+          </div>
+        </div>
+        <span class="operation-status" id="operation-status"><span class="operation-dot"></span><span id="operation-label">Memuat...</span></span>
+      </section>
+
+      <div class="page-notice" id="page-notice" role="status" aria-live="polite"></div>
+
+      <section class="hero-card" aria-label="Informasi armada">
+        <div class="hero-image">
+          <img class="hero-bus-image" id="hero-bus-image" alt="" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAG-MM0dg_cdmMRfpJXaioAlgn54b1UJdc5phrJc4_JouEFttEmGu9cWo-KgXkzTwNEH0QylfvXBojA_dhZpWXWKdfgyHv4UQZ41emYwbW0M9ZPFNV_IfvvmvvYjEF7Em0nLXQM1jlkbWa51r-hopwbOHt7oQxqyA2a6uB4zqYkzB1XZOkekaBaB-h-lj46--ad3V8adQ-bOu8xPF8roqrM7L98UtOJFMI1iCJHmw4">
+          <div class="hero-fallback" id="hero-fallback" aria-hidden="true"><span class="material-symbols-outlined">directions_bus</span></div>
+          <span class="hero-image-badge plate-badge"><span class="material-symbols-outlined" aria-hidden="true">pin</span><span id="fleet-plate">—</span></span>
+          <span class="hero-image-badge seat-badge"><span class="material-symbols-outlined" aria-hidden="true">airline_seat_recline_normal</span><span id="fleet-seats">Seat: —</span></span>
+          <div class="hero-title-area">
+            <div class="hero-title-copy">
+              <h2 class="hero-name" id="fleet-name">Memuat...</h2>
+              <p class="hero-model" id="fleet-model"></p>
+            </div>
+            <span class="hero-class" id="fleet-class">Pariwisata</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="primary-button" id="add-booking-button" type="button" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+            <span>Catat Pesanan</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="calendar-section" aria-label="Kalender jadwal armada">
+        <div class="calendar-card">
+          <div class="month-header">
+            <button class="month-button" id="previous-month" type="button" aria-label="Bulan sebelumnya"><span class="material-symbols-outlined">chevron_left</span></button>
+            <div class="month-label"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><strong id="month-label">Memuat...</strong></div>
+            <button class="month-button" id="next-month" type="button" aria-label="Bulan berikutnya"><span class="material-symbols-outlined">chevron_right</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="orders-section" aria-labelledby="orders-title">
+        <div class="orders-heading">
+          <h2 class="orders-title" id="orders-title">Pesanan Bulan Ini</h2>
+          <span class="order-count" id="order-count">0 Pesanan</span>
+        </div>
+        <div class="orders-card">
+          <div class="orders-header" aria-hidden="true">
+            <span>Tgl</span><span>Penyewa</span><span>Tujuan</span><span style="text-align:center">Berangkat</span><span></span>
+          </div>
+          <div id="orders-list" aria-live="polite"><div class="orders-empty">Memuat jadwal armada...</div></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi utama">
+      <a class="nav-item" id="home-nav" href="#"><span class="material-symbols-outlined" aria-hidden="true">home</span><span>Beranda</span></a>
+      <span class="nav-item active" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">directions_bus</span><span>Armada</span></span>
+      <a class="nav-item" id="user-link" href="?page=tambah_user"><span class="material-symbols-outlined" aria-hidden="true">group_add</span><span>User</span></a>
+      <a class="nav-item" id="orders-link" href="?page=pesanan"><span class="material-symbols-outlined" aria-hidden="true">book_online</span><span>Pesanan</span></a>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="modal-backdrop" id="booking-detail-modal" hidden>
+      <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+        <header class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon"><span class="material-symbols-outlined">visibility</span></span>
+            <div>
+              <h2 class="modal-title" id="detail-modal-title">Detail Pesanan</h2>
+              <span class="modal-subtitle" id="detail-modal-subtitle">Detail jadwal armada</span>
+            </div>
+          </div>
+          <button class="icon-button" type="button" data-close-modal="booking-detail-modal" aria-label="Tutup detail"><span class="material-symbols-outlined">close</span></button>
+        </header>
+        <div class="modal-body">
+          <div class="detail-summary">
+            <div class="detail-summary-item"><span class="detail-caption">Status Pembayaran</span><span class="detail-value primary" id="detail-status">—</span></div>
+            <div class="detail-summary-item"><span class="detail-caption">Total Sewa</span><span class="detail-value" id="detail-total">—</span></div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-heading"><span class="material-symbols-outlined">person</span><span>Informasi Pemesan</span></div>
+            <div class="detail-block-content">
+              <div class="detail-field"><span class="detail-field-label">Nama Pemesan / Rombongan</span><span class="detail-field-value" id="detail-customer">—</span></div>
+              <div class="detail-field"><span class="detail-field-label">Nomor WhatsApp</span><span class="detail-field-value" id="detail-phone">—</span></div>
+              <div class="detail-field full"><a class="whatsapp-link" id="detail-whatsapp" href="#" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined">chat</span><span>Hubungi via WhatsApp</span></a></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-heading"><span class="material-symbols-outlined">near_me</span><span>Detail Perjalanan</span></div>
+            <div class="detail-block-content">
+              <div class="detail-field full"><span class="detail-field-label">Tujuan / Rute Wisata</span><span class="detail-field-value" id="detail-route">—</span></div>
+              <div class="detail-field"><span class="detail-field-label">Jadwal Sewa</span><span class="detail-field-value" id="detail-dates">—</span></div>
+              <div class="detail-field"><span class="detail-field-label">Jam Berangkat</span><span class="detail-field-value" id="detail-time">—</span></div>
+              <div class="detail-field full"><span class="detail-field-label">DP / Sisa Tagihan</span><span class="detail-field-value" id="detail-payment">—</span></div>
+              <div class="detail-field full"><span class="detail-field-label">Catatan Operasional</span><span class="detail-field-value notes" id="detail-notes">—</span></div>
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" data-close-modal="booking-detail-modal">Tutup</button>
+          <button class="primary-button" id="edit-booking-button" type="button" hidden><span class="material-symbols-outlined">edit</span><span>Edit Pesanan</span></button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="booking-form-modal" hidden>
+      <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="booking-form-title">
+        <header class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon"><span class="material-symbols-outlined" id="booking-form-icon">add_circle</span></span>
+            <div>
+              <h2 class="modal-title" id="booking-form-title">Catat Pesanan Baru</h2>
+              <span class="modal-subtitle" id="booking-form-subtitle">Pesanan akan tercatat untuk armada ini</span>
+            </div>
+          </div>
+          <button class="icon-button" type="button" data-close-modal="booking-form-modal" aria-label="Tutup form"><span class="material-symbols-outlined">close</span></button>
+        </header>
+        <form class="modal-body form-grid" id="booking-form">
+          <div class="form-field"><label class="form-label" for="booking-customer">Nama Pemesan *</label><input class="form-control" id="booking-customer" name="namaPelanggan" autocomplete="name" required></div>
+          <div class="form-field"><label class="form-label" for="booking-phone">Nomor WhatsApp</label><input class="form-control" id="booking-phone" name="telepon" type="tel" autocomplete="tel"></div>
+          <div class="form-field"><label class="form-label" for="booking-destination">Rute / Tujuan Wisata *</label><input class="form-control" id="booking-destination" name="tujuan" required></div>
+          <div class="form-row">
+            <div class="form-field"><label class="form-label" for="booking-start">Tanggal Mulai *</label><input class="form-control" id="booking-start" name="tanggalMulai" type="date" required></div>
+            <div class="form-field"><label class="form-label" for="booking-end">Tanggal Selesai</label><input class="form-control" id="booking-end" name="tanggalSelesai" type="date"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <span class="form-label">Jam Berangkat (12 jam)</span>
+              <div class="time-picker">
+                <select class="form-control" id="booking-hour" aria-label="Pilih jam"><option value="">Jam</option></select>
+                <span class="time-separator" aria-hidden="true">:</span>
+                <select class="form-control" id="booking-minute" aria-label="Pilih menit"><option value="">Menit</option></select>
+              </div>
+            </div>
+            <div class="form-field"><label class="form-label" for="booking-period">Periode</label><select class="form-control" id="booking-period" name="periodeBerangkat"><option value="">Pilih periode</option><option>Pagi</option><option>Siang</option><option>Sore</option><option>Malam</option></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><label class="form-label" for="booking-total">Total Sewa (Rp) *</label><input class="form-control" id="booking-total" name="total" type="number" min="0" step="1" required></div>
+            <div class="form-field"><label class="form-label" for="booking-dp">DP Masuk (Rp) *</label><input class="form-control" id="booking-dp" name="dp" type="number" min="0" step="1" value="0" required></div>
+          </div>
+          <div class="remaining-amount" id="remaining-amount">Sisa tagihan: Rp 0</div>
+          <div class="form-field"><label class="form-label" for="booking-status">Status Pembayaran</label><select class="form-control" id="booking-status" name="status"><option>Menunggu</option><option>DP Masuk</option><option>Lunas</option><option>Dibatalkan</option></select></div>
+          <div class="form-field"><label class="form-label" for="booking-notes">Catatan Operasional</label><textarea class="form-control" id="booking-notes" name="catatan" placeholder="Catatan keberangkatan atau penjemputan"></textarea></div>
+        </form>
+        <footer class="modal-footer">
+          <button class="secondary-button" type="button" data-close-modal="booking-form-modal">Batal</button>
+          <button class="primary-button" id="save-booking-button" type="submit" form="booking-form"><span class="material-symbols-outlined">check_circle</span><span>Simpan Pesanan</span></button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="delete-confirm-modal" hidden>
+      <section class="modal-panel confirm-panel" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <div class="confirm-content">
+          <span class="confirm-icon"><span class="material-symbols-outlined">delete_forever</span></span>
+          <h2 class="confirm-title" id="delete-title">Hapus Pesanan?</h2>
+          <p class="confirm-copy">Jadwal ini akan dihapus permanen dan tidak dapat dipulihkan.</p>
+          <div class="confirm-target" id="delete-target"></div>
+        </div>
+        <footer class="confirm-footer">
+          <button class="secondary-button" type="button" data-close-modal="delete-confirm-modal">Batal</button>
+          <button class="danger-button" id="confirm-delete-button" type="button">Ya, Hapus</button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="booking-conflict-modal" hidden>
+      <section class="modal-panel confirm-panel" role="alertdialog" aria-modal="true" aria-labelledby="booking-conflict-title">
+        <div class="confirm-content">
+          <span class="confirm-icon conflict-icon"><span class="material-symbols-outlined">warning</span></span>
+          <h2 class="confirm-title" id="booking-conflict-title">Armada Sudah Dipesan</h2>
+          <p class="confirm-copy">Jadwal pesanan baru bertabrakan dengan pesanan yang sudah tercatat. Ubah tanggal sebelum menyimpan.</p>
+          <div class="confirm-target conflict-target" id="booking-conflict-list"></div>
+        </div>
+        <footer class="confirm-footer">
+          <button class="secondary-button" id="back-from-booking-conflict" type="button" data-close-modal="booking-conflict-modal">Kembali ke Form</button>
+          <button class="primary-button" id="confirm-boundary-booking-button" type="button" hidden>Tetap Simpan</button>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var token = null;
+      var fleetId = null;
+      var fleet = null;
+      var fleetBookings = [];
+      var currentBooking = null;
+      var pendingBookingPayload = null;
+      var displayedMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      var selectedDate = dateKey(new Date());
+      var toastTimer = null;
+      var role = 'owner';
+      var canManage = false;
+      var canCreateBooking = false;
+      var fleetPalette = [
+        { color: '#006948', filter: 'none' },
+        { color: '#ba1a1a', filter: 'hue-rotate(280deg)' },
+        { color: '#006194', filter: 'hue-rotate(160deg)' },
+        { color: '#d99000', filter: 'hue-rotate(45deg)' },
+        { color: '#883ad0', filter: 'hue-rotate(220deg)' }
+      ];
+      var appUrl = '';
+
+      var notice = document.getElementById('page-notice');
+      var ordersList = document.getElementById('orders-list');
+      var toast = document.getElementById('toast');
+      var pageLoader = document.getElementById('page-loader');
+      var form = document.getElementById('booking-form');
+      var saveButton = document.getElementById('save-booking-button');
+
+      populateDepartureTimeOptions();
+      setAccountDisplay();
+      setupNavigation();
+      bindPageTransitions();
+      readLocation();
+      bindControls();
+
+      function bindPageTransitions() {
+        document.addEventListener('click', function (event) {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          var link = event.target.closest ? event.target.closest('a[href]') : null;
+          if (!link || link.hasAttribute('download')) return;
+          var target = (link.getAttribute('target') || '').toLowerCase();
+          var href = link.getAttribute('href');
+          if ((target && target !== '_top' && target !== '_self') || !href || href === '#' || /^javascript:/i.test(href)) return;
+          pageLoader.classList.remove('is-hidden');
+          pageLoader.setAttribute('aria-hidden', 'false');
+        });
+      }
+
+      function hidePageLoader() {
+        pageLoader.classList.add('is-hidden');
+        pageLoader.setAttribute('aria-hidden', 'true');
+      }
+
+      function setAccountDisplay() {
+        try {
+          var rawUser = sessionStorage.getItem('anggoro.user');
+          var user = rawUser ? JSON.parse(rawUser) : null;
+          if (!user) return;
+          role = String(user.role || 'owner').toLowerCase();
+          canManage = role === 'owner' || role === 'dispatcher';
+          canCreateBooking = canManage || role === 'driver';
+          var names = { owner: 'Admin', dispatcher: 'Dispatcher', driver: 'Driver', kernet: 'Kernet' };
+          document.getElementById('role-label').textContent = names[role] || role;
+        } catch (error) {
+          showNotice('Data profil pada sesi browser tidak dapat dibaca.');
+        }
+      }
+
+      function setupNavigation() {
+        document.getElementById('logout-button').addEventListener('click', logout);
+        document.getElementById('back-link').addEventListener('click', function (event) {
+          if (!this.href || this.getAttribute('href') === '#') {
+            event.preventDefault();
+            showNotice('Alamat Beranda belum tersedia. Buka halaman ini dari Web App.');
+          }
+        });
+      }
+
+      function readLocation() {
+        try {
+          token = sessionStorage.getItem('anggoro.session');
+        } catch (error) {
+          token = '';
+          showNotice('Browser tidak mengizinkan akses sesi. Silakan masuk kembali.');
+        }
+
+        if (window.google && google.script && google.script.url &&
+            typeof google.script.url.getLocation === 'function') {
+          google.script.url.getLocation(function (location) {
+            var parameters = location && location.parameter ? location.parameter : {};
+            fleetId = parameters.fleetId || parameters.id || '';
+            loadPageData();
+          });
+          return;
+        }
+
+        var params = new URLSearchParams(window.location.search);
+        fleetId = params.get('fleetId') || params.get('id') || '';
+        loadPageData();
+      }
+
+      function logout() {
+        var button = document.getElementById('logout-button');
+        button.disabled = true;
+        var token;
+        try {
+          token = sessionStorage.getItem('anggoro.session') || '';
+        } catch (error) {
+          button.disabled = false;
+          showNotice('Sesi browser tidak dapat diakses; logout belum selesai.');
+          return;
+        }
+
+        if (!hasAppsScriptRunner()) {
+          try {
+            sessionStorage.removeItem('anggoro.session');
+            sessionStorage.removeItem('anggoro.user');
+          } catch (error) {
+            button.disabled = false;
+            showNotice('Sesi browser tidak dapat dihapus; logout belum selesai.');
+            return;
+          }
+          window.location.href = 'login.html';
+          return;
+        }
+
+        function handleFailure(error) {
+          button.disabled = false;
+          showNotice('Logout gagal: ' + (error && error.message ? error.message : 'silakan coba lagi.'));
+        }
+
+        google.script.run
+          .withSuccessHandler(function (url) {
+            if (typeof url !== 'string' || !/^https:\/\//i.test(url)) {
+              handleFailure(new Error('URL halaman login tidak valid.'));
+              return;
+            }
+
+            function finishLogout() {
+              try {
+                sessionStorage.removeItem('anggoro.session');
+                sessionStorage.removeItem('anggoro.user');
+              } catch (error) {
+                handleFailure(error);
+                return;
+              }
+              window.top.location.href = url;
+            }
+
+            if (!token) {
+              finishLogout();
+              return;
+            }
+            google.script.run
+              .withSuccessHandler(finishLogout)
+              .withFailureHandler(handleFailure)
+              .logoutUser(token);
+          })
+          .withFailureHandler(handleFailure)
+          .getWebAppUrl();
+      }
+
+      function hasAppsScriptRunner() {
+        return Boolean(window.google && google.script && google.script.run);
+      }
+
+      function routeUrl(page, params) {
+        var separator = appUrl.indexOf('?') === -1 ? '?' : '&';
+        var query = new URLSearchParams(params || {});
+        query.set('page', page);
+        return appUrl + separator + query.toString();
+      }
+
+      function loadPageData() {
+        if (!fleetId) {
+          hidePageLoader();
+          showNotice('ID armada tidak ditemukan. Buka halaman detail melalui kartu armada.');
+          return;
+        }
+        if (!token) {
+          hidePageLoader();
+          showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.', true);
+          return;
+        }
+        if (!window.google || !google.script || !google.script.run) {
+          hidePageLoader();
+          showNotice('Buka Detail Armada melalui Web App Google Apps Script untuk memuat data.');
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(function (result) {
+            if (!result || !Array.isArray(result.bookings)) {
+              hidePageLoader();
+              showNotice('Data detail armada dari server tidak sesuai format yang diharapkan.');
+              return;
+            }
+            if (typeof result.webAppUrl !== 'string' || !/^https:\/\//i.test(result.webAppUrl)) {
+              hidePageLoader();
+              showNotice('URL Web App tidak valid; tautan navigasi belum dapat disiapkan.');
+              return;
+            }
+            appUrl = result.webAppUrl;
+            document.getElementById('back-link').href = routeUrl('beranda');
+            document.getElementById('home-nav').href = routeUrl('beranda');
+            document.getElementById('user-link').href = routeUrl('tambah_user');
+            document.getElementById('orders-link').href = routeUrl('pesanan');
+            fleet = result.fleet;
+            if (!fleet) {
+              hidePageLoader();
+              showNotice('Armada yang diminta tidak ditemukan.');
+              return;
+            }
+            fleetBookings = result.bookings;
+            renderFleet();
+            renderCalendar();
+            renderOrders();
+            updateBookingPermissions();
+            hideNotice();
+            hidePageLoader();
+          })
+          .withFailureHandler(function (error) {
+            hidePageLoader();
+            showNotice(error && error.message ? error.message : 'Detail armada gagal dimuat.');
+          })
+          .getFleetDetailPageData(token, fleetId);
+      }
+
+      function renderFleet() {
+        var appearance = fleetAppearance(fleet);
+        var available = String(fleet.status || '').toLowerCase() === 'tersedia';
+        document.title = (fleet.nama || 'Detail Armada') + ' - Anggoro Trans';
+        document.getElementById('page-title').textContent = fleet.nama || 'Detail Armada';
+        document.getElementById('fleet-name').textContent = fleet.nama || 'Armada tanpa nama';
+        document.getElementById('fleet-plate').textContent = fleet.plat || 'Plat belum diisi';
+        document.getElementById('fleet-seats').textContent = 'Seat: ' + (fleet.kapasitas || '—');
+        document.getElementById('fleet-model').textContent = fleet.model || 'Armada pariwisata';
+        document.getElementById('fleet-class').textContent = fleet.jenisArmada || 'BUS';
+        document.getElementById('operation-label').textContent = available ? 'Ready Operasi' : (fleet.status || 'Status belum diatur');
+        if (!available) document.getElementById('operation-status').classList.add('unavailable');
+        document.getElementById('hero-bus-image').style.setProperty('--fleet-filter', fleet.fotoUrl ? 'none' : appearance.filter);
+        document.getElementById('hero-fallback').style.setProperty('--fleet-color', appearance.color);
+        document.getElementById('hero-bus-image').alt = fleet.nama ? 'Bus ' + fleet.nama : 'Armada bus';
+        document.getElementById('hero-bus-image').addEventListener('error', function () {
+          this.hidden = true;
+          document.getElementById('hero-fallback').style.display = 'grid';
+        }, { once: true });
+        document.getElementById('hero-bus-image').src = fleet.fotoUrl || document.getElementById('hero-bus-image').src;
+        var facilityList = document.getElementById('fleet-facilities');
+        if (facilityList) {
+          facilityList.replaceChildren();
+          if (Array.isArray(fleet.fasilitas) && fleet.fasilitas.length) {
+            fleet.fasilitas.forEach(function (facility) {
+              var chip = document.createElement('span');
+              chip.className = 'facility-chip';
+              chip.textContent = facility;
+              facilityList.appendChild(chip);
+            });
+          } else {
+            var empty = document.createElement('span');
+            empty.className = 'facility-empty';
+            empty.textContent = 'Belum ada fasilitas yang dicatat.';
+            facilityList.appendChild(empty);
+          }
+        }
+        if (role === 'driver' || role === 'kernet') document.getElementById('bottom-nav').style.display = 'none';
+      }
+
+      function renderCalendar() {
+        var monthLabel = document.getElementById('month-label');
+        var grid = document.getElementById('calendar-grid');
+        if (monthLabel) {
+          monthLabel.textContent = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(displayedMonth);
+        }
+        if (!grid) return;
+
+        var year = displayedMonth.getFullYear();
+        var month = displayedMonth.getMonth();
+        var monthStart = new Date(year, month, 1);
+        var offset = (monthStart.getDay() + 6) % 7;
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+        var totalCells = Math.ceil((offset + daysInMonth) / 7) * 7;
+        grid.replaceChildren();
+
+        for (var index = 0; index < totalCells; index += 1) {
+          var day = new Date(year, month, index - offset + 1);
+          var key = dateKey(day);
+          var dayBookings = fleetBookings.filter(function (booking) {
+            return isBookingActive(booking) && bookingCoversDate(booking, key);
+          });
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'calendar-day';
+          button.setAttribute('role', 'gridcell');
+          button.setAttribute('aria-label', accessibleDate(day) + (dayBookings.length ? ', ' + dayBookings.length + ' pesanan' : ', kosong'));
+          button.textContent = String(day.getDate());
+          if (day.getMonth() !== month) button.classList.add('outside');
+          if (dayBookings.length) {
+            button.classList.add('booked');
+            var startMatch = dayBookings.some(function (booking) { return dateKey(booking.tanggalMulai) === key; });
+            var endMatch = dayBookings.some(function (booking) { return dateKey(booking.tanggalSelesai || booking.tanggalMulai) === key; });
+            if (startMatch && endMatch) button.classList.add('range-single');
+            else if (startMatch) button.classList.add('range-start');
+            else if (endMatch) button.classList.add('range-end');
+            var marker = document.createElement('span');
+            marker.className = 'day-marker';
+            marker.setAttribute('aria-hidden', 'true');
+            button.appendChild(marker);
+          }
+          if (key === dateKey(new Date())) button.classList.add('today');
+          if (key === selectedDate) button.classList.add('selected');
+          button.addEventListener('click', function (dateKeyValue) {
+            return function () {
+              selectedDate = dateKeyValue;
+              renderCalendar();
+              focusBookingsForDate(dateKeyValue);
+            };
+          }(key));
+          grid.appendChild(button);
+        }
+      }
+
+      function renderOrders() {
+        var monthStart = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), 1);
+        var nextMonthStart = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 1);
+        var daysInMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 0).getDate();
+        var visibleBookings = fleetBookings.filter(function (booking) {
+          var start = parseDate(booking.tanggalMulai);
+          var end = parseDate(booking.tanggalSelesai || booking.tanggalMulai);
+          return start && end && start < nextMonthStart && end >= monthStart;
+        }).sort(function (a, b) {
+          return String(a.tanggalMulai).localeCompare(String(b.tanggalMulai));
+        });
+        var list = document.getElementById('orders-list');
+        list.replaceChildren();
+        document.getElementById('orders-title').textContent = 'Sewa Bulan ' +
+          new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(displayedMonth);
+        document.getElementById('order-count').textContent = visibleBookings.length + ' Pesanan';
+
+        function appendOrderRow(dayNumber, booking) {
+          var row = document.createElement('article');
+          row.className = 'order-row' + (booking ? '' : ' blank');
+          var number = document.createElement('span');
+          number.className = 'order-index';
+          number.textContent = String(dayNumber);
+          row.appendChild(number);
+
+          if (!booking) {
+            row.setAttribute('aria-label', 'Tanggal ' + dayNumber + ', tidak ada pesanan');
+            list.appendChild(row);
+            return;
+          }
+
+          row.dataset.bookingId = booking.id;
+          row.setAttribute('aria-label', 'Tanggal ' + dayNumber + ', pesanan ' + (booking.namaPelanggan || 'Penyewa'));
+
+          var renter = document.createElement('div');
+          renter.className = 'order-renter';
+          var renterCopy = document.createElement('div');
+          renterCopy.className = 'order-renter-copy';
+          var name = document.createElement('span');
+          name.className = 'order-name';
+          name.textContent = booking.namaPelanggan || 'Penyewa';
+          var group = document.createElement('span');
+          group.className = 'order-group';
+          group.textContent = booking.catatan || 'Pesanan armada';
+          var fleetTag = document.createElement('span');
+          fleetTag.className = 'order-fleet-tag';
+          fleetTag.textContent = fleet.nama || 'Armada';
+          renterCopy.appendChild(name);
+          renterCopy.appendChild(group);
+          renterCopy.appendChild(fleetTag);
+          renter.appendChild(renterCopy);
+
+          var destination = document.createElement('div');
+          destination.className = 'order-destination';
+          var dates = document.createElement('span');
+          dates.className = 'order-dates';
+          dates.textContent = formatDateRange(booking.tanggalMulai, booking.tanggalSelesai);
+          var route = document.createElement('span');
+          route.className = 'order-route';
+          route.textContent = booking.tujuan || 'Tujuan belum diisi';
+          var status = document.createElement('span');
+          status.className = 'order-status ' + statusClass(booking.status);
+          status.textContent = String(booking.status || 'Menunggu').toUpperCase();
+          destination.appendChild(dates);
+          destination.appendChild(route);
+          destination.appendChild(status);
+
+          var departure = document.createElement('div');
+          departure.className = 'order-departure';
+          var time = document.createElement('span');
+          time.className = 'order-time';
+          time.textContent = formatTime(booking.jamBerangkat) || '—';
+          var period = document.createElement('span');
+          period.className = 'order-period ' + periodClass(booking.periodeBerangkat);
+          period.textContent = String(booking.periodeBerangkat || periodFromTime(booking.jamBerangkat) || '—').toUpperCase();
+          departure.appendChild(time);
+          departure.appendChild(period);
+
+          var actions = document.createElement('div');
+          var viewButton = document.createElement('button');
+          viewButton.type = 'button';
+          viewButton.className = 'view-order-button';
+          viewButton.setAttribute('aria-label', 'Lihat pesanan ' + (booking.namaPelanggan || ''));
+          viewButton.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">visibility</span>';
+          viewButton.addEventListener('click', function () { openBookingDetail(booking); });
+          actions.appendChild(viewButton);
+
+          row.appendChild(renter);
+          row.appendChild(destination);
+          row.appendChild(departure);
+          row.appendChild(actions);
+          list.appendChild(row);
+        }
+
+        for (var dayNumber = 1; dayNumber <= daysInMonth; dayNumber += 1) {
+          var day = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), dayNumber);
+          var key = dateKey(day);
+          var dayBookings = visibleBookings.filter(function (booking) {
+            return bookingCoversDate(booking, key);
+          });
+          if (dayBookings.length) {
+            dayBookings.forEach(function (booking) {
+              appendOrderRow(dayNumber, booking);
+            });
+          } else {
+            appendOrderRow(dayNumber, null);
+          }
+        }
+      }
+
+      function focusBookingsForDate(key) {
+        var matching = fleetBookings.filter(function (booking) {
+          return isBookingActive(booking) && bookingCoversDate(booking, key);
+        });
+        if (!matching.length) {
+          showToast('Tidak ada jadwal armada pada ' + formatDate(key) + '.');
+          return;
+        }
+        var firstRow = document.querySelector('[data-booking-id="' + cssEscape(String(matching[0].id)) + '"]');
+        if (firstRow) firstRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        else showToast(matching.length + ' pesanan pada ' + formatDate(key) + ' di bulan lain.');
+      }
+
+      function openBookingDetail(booking) {
+        currentBooking = booking;
+        document.getElementById('detail-modal-subtitle').textContent = 'Armada ' + fleet.nama + ' (' + (fleet.plat || 'Plat belum diisi') + ')';
+        document.getElementById('detail-status').textContent = String(booking.status || 'Menunggu').toUpperCase();
+        document.getElementById('detail-total').textContent = formatCurrency(booking.total);
+        document.getElementById('detail-customer').textContent = booking.namaPelanggan || '—';
+        document.getElementById('detail-phone').textContent = booking.telepon || '—';
+        document.getElementById('detail-route').textContent = booking.tujuan || '—';
+        document.getElementById('detail-dates').textContent = formatDateRange(booking.tanggalMulai, booking.tanggalSelesai);
+        document.getElementById('detail-time').textContent = (formatTime(booking.jamBerangkat) || '—') + ' ' +
+          String(booking.periodeBerangkat || periodFromTime(booking.jamBerangkat) || '').toUpperCase();
+        document.getElementById('detail-payment').textContent = formatCurrency(booking.dp) + ' DP · Sisa ' +
+          formatCurrency(Math.max(0, Number(booking.total || 0) - Number(booking.dp || 0)));
+        document.getElementById('detail-notes').textContent = booking.catatan || 'Tidak ada catatan.';
+        var phone = String(booking.telepon || '').replace(/\D/g, '');
+        var waPhone = phone.charAt(0) === '0' ? '62' + phone.slice(1) : phone;
+        var whatsapp = document.getElementById('detail-whatsapp');
+        whatsapp.href = waPhone ? 'https://wa.me/' + waPhone : '#';
+        whatsapp.hidden = !waPhone;
+        document.getElementById('edit-booking-button').hidden = !canManage;
+        showModal('booking-detail-modal');
+      }
+
+      function openBookingForm(booking) {
+        if (!canCreateBooking || (booking && !canManage)) {
+          showToast('Akun ini tidak memiliki izin untuk mengubah pesanan.');
+          return;
+        }
+        currentBooking = booking || null;
+        document.getElementById('booking-form-title').textContent = booking ? 'Edit Pesanan' : 'Catat Pesanan Baru';
+        document.getElementById('booking-form-icon').textContent = booking ? 'edit_document' : 'add_circle';
+        document.getElementById('booking-form-subtitle').textContent = 'Armada ' + fleet.nama + ' (' + (fleet.plat || 'Plat belum diisi') + ')';
+        form.reset();
+        var startValue = booking ? dateKey(booking.tanggalMulai) : dateKey(new Date());
+        document.getElementById('booking-customer').value = booking ? booking.namaPelanggan || '' : '';
+        document.getElementById('booking-phone').value = booking ? booking.telepon || '' : '';
+        document.getElementById('booking-destination').value = booking ? booking.tujuan || '' : '';
+        document.getElementById('booking-start').value = startValue;
+        document.getElementById('booking-end').value = booking ? dateKey(booking.tanggalSelesai || booking.tanggalMulai) : startValue;
+        var departureTime = normalizeTimeInput(booking && booking.jamBerangkat).split(':');
+        document.getElementById('booking-hour').value = departureTime[0] || '';
+        document.getElementById('booking-minute').value = departureTime[1] || '';
+        document.getElementById('booking-period').value = booking
+          ? titleCase(booking.periodeBerangkat || periodFromTime(booking.jamBerangkat) || '')
+          : '';
+        document.getElementById('booking-total').value = booking ? Number(booking.total || 0) : '';
+        document.getElementById('booking-dp').value = booking ? Number(booking.dp || 0) : '0';
+        document.getElementById('booking-status').value = booking ? normalizeBookingStatus(booking.status) : 'Menunggu';
+        document.getElementById('booking-notes').value = booking ? booking.catatan || '' : '';
+        updateRemainingAmount();
+        document.getElementById('save-booking-button').querySelector('span:last-child').textContent = booking ? 'Simpan Perubahan' : 'Simpan Pesanan';
+        hideModal('booking-detail-modal');
+        showModal('booking-form-modal');
+      }
+
+      function saveBooking(event) {
+        event.preventDefault();
+        if (!canCreateBooking || (currentBooking && !canManage)) {
+          showToast('Akun ini hanya dapat menambahkan pesanan baru.');
+          return;
+        }
+        if (!fleet || !token) {
+          showNotice('Sesi atau data armada tidak tersedia; pesanan tidak dapat disimpan.');
+          return;
+        }
+        if (!form.reportValidity()) return;
+
+        var total = Number(document.getElementById('booking-total').value);
+        var dp = Number(document.getElementById('booking-dp').value);
+        if (dp > total) {
+          showToast('DP tidak boleh melebihi total sewa.');
+          return;
+        }
+        var departureHour = document.getElementById('booking-hour').value;
+        var departureMinute = document.getElementById('booking-minute').value;
+        if (Boolean(departureHour) !== Boolean(departureMinute)) {
+          showToast('Pilih jam dan menit, atau kosongkan keduanya.');
+          return;
+        }
+        var departureTimeInput = departureHour && departureMinute
+          ? departureHour + ':' + departureMinute
+          : '';
+        var departurePeriod = document.getElementById('booking-period').value;
+        if (departureTimeInput && !departurePeriod) {
+          showToast('Pilih periode pagi, siang, sore, atau malam untuk jam berangkat.');
+          return;
+        }
+        var payload = {
+          id: currentBooking ? currentBooking.id : '',
+          namaPelanggan: document.getElementById('booking-customer').value.trim(),
+          telepon: document.getElementById('booking-phone').value.trim(),
+          tujuan: document.getElementById('booking-destination').value.trim(),
+          tanggalMulai: document.getElementById('booking-start').value,
+          tanggalSelesai: document.getElementById('booking-end').value,
+          jamBerangkat: timeToStorage(departureTimeInput, departurePeriod),
+          periodeBerangkat: departurePeriod,
+          total: total,
+          dp: dp,
+          status: document.getElementById('booking-status').value,
+          catatan: document.getElementById('booking-notes').value.trim(),
+          armadaId: fleet.id
+        };
+        var startKey = dateKey(payload.tanggalMulai);
+        var endKey = dateKey(payload.tanggalSelesai || payload.tanggalMulai);
+        if (!startKey || !endKey || endKey < startKey) {
+          showToast('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+          return;
+        }
+        if (String(payload.status).toLowerCase() !== 'dibatalkan') {
+          var conflicts = findBookingConflicts(startKey, endKey);
+          if (conflicts.blocking.length) {
+            showBookingConflictWarning(conflicts.blocking, startKey, endKey, false);
+            return;
+          }
+          if (conflicts.returnDay.length) {
+            showBookingConflictWarning(conflicts.returnDay, startKey, endKey, true, payload);
+            return;
+          }
+        }
+        persistBooking(payload);
+      }
+
+      function persistBooking(payload) {
+        saveButton.disabled = true;
+        saveButton.querySelector('span:last-child').textContent = 'Menyimpan...';
+        google.script.run
+          .withSuccessHandler(function () {
+            saveButton.disabled = false;
+            hideModal('booking-form-modal');
+            showToast(payload.id ? 'Pesanan berhasil diperbarui.' : 'Pesanan berhasil dicatat.');
+            currentBooking = null;
+            reloadBookings();
+          })
+          .withFailureHandler(function (error) {
+            saveButton.disabled = false;
+            saveButton.querySelector('span:last-child').textContent = currentBooking ? 'Simpan Perubahan' : 'Simpan Pesanan';
+            showToast(error && error.message ? error.message : 'Pesanan gagal disimpan.');
+          })
+          .saveBooking(token, payload);
+      }
+
+      function reloadBookings() {
+        google.script.run
+          .withSuccessHandler(function (result) {
+            if (!Array.isArray(result)) {
+              showNotice('Data jadwal setelah penyimpanan tidak sesuai format.');
+              return;
+            }
+            fleetBookings = result.filter(function (booking) {
+              return String(booking.armadaId) === String(fleet.id);
+            });
+            renderCalendar();
+            renderOrders();
+          })
+          .withFailureHandler(function (error) {
+            showNotice(error && error.message ? error.message : 'Jadwal terbaru gagal dimuat.');
+          })
+          .getBookings(token);
+      }
+
+      function askDeleteBooking() {
+        if (!currentBooking) return;
+        document.getElementById('delete-target').textContent =
+          (currentBooking.namaPelanggan || 'Pesanan') + ' · ' + (currentBooking.tujuan || 'Tanpa tujuan');
+        showModal('delete-confirm-modal');
+      }
+
+      function deleteBooking() {
+        if (!currentBooking || !token) return;
+        var button = document.getElementById('confirm-delete-button');
+        button.disabled = true;
+        button.textContent = 'Menghapus...';
+        google.script.run
+          .withSuccessHandler(function () {
+            button.disabled = false;
+            button.textContent = 'Ya, Hapus';
+            hideModal('delete-confirm-modal');
+            hideModal('booking-detail-modal');
+            showToast('Pesanan berhasil dihapus.');
+            currentBooking = null;
+            reloadBookings();
+          })
+          .withFailureHandler(function (error) {
+            button.disabled = false;
+            button.textContent = 'Ya, Hapus';
+            showToast(error && error.message ? error.message : 'Pesanan gagal dihapus.');
+          })
+          .deleteBooking(token, currentBooking.id);
+      }
+
+      function bindControls() {
+        document.getElementById('previous-month').addEventListener('click', function () {
+          displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() - 1, 1);
+          renderCalendar();
+          renderOrders();
+        });
+        document.getElementById('next-month').addEventListener('click', function () {
+          displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 1);
+          renderCalendar();
+          renderOrders();
+        });
+        document.getElementById('add-booking-button').addEventListener('click', function () { openBookingForm(null); });
+        document.getElementById('edit-booking-button').addEventListener('click', function () { openBookingForm(currentBooking); });
+        form.addEventListener('submit', saveBooking);
+        document.getElementById('booking-total').addEventListener('input', updateRemainingAmount);
+        document.getElementById('booking-dp').addEventListener('input', updateRemainingAmount);
+        document.getElementById('booking-status').addEventListener('change', function () {
+          if (this.value === 'Lunas') document.getElementById('booking-dp').value = document.getElementById('booking-total').value || '0';
+          updateRemainingAmount();
+        });
+        document.getElementById('confirm-delete-button').addEventListener('click', deleteBooking);
+        document.getElementById('confirm-boundary-booking-button').addEventListener('click', function () {
+          var payload = pendingBookingPayload;
+          pendingBookingPayload = null;
+          hideModal('booking-conflict-modal');
+          if (payload) persistBooking(payload);
+        });
+        document.getElementById('back-from-booking-conflict').addEventListener('click', function () {
+          pendingBookingPayload = null;
+        });
+        document.querySelectorAll('[data-close-modal]').forEach(function (button) {
+          button.addEventListener('click', function () { hideModal(button.getAttribute('data-close-modal')); });
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+          backdrop.addEventListener('click', function (event) {
+            if (event.target === backdrop) {
+              if (backdrop.id === 'booking-conflict-modal') pendingBookingPayload = null;
+              hideModal(backdrop.id);
+            }
+          });
+        });
+      }
+
+      function updateBookingPermissions() {
+        document.getElementById('add-booking-button').hidden = !canCreateBooking;
+        document.getElementById('edit-booking-button').hidden = !canManage;
+        var existingDeleteButton = document.getElementById('delete-booking-button');
+        if (existingDeleteButton) existingDeleteButton.remove();
+        if (canManage) {
+          var footer = document.querySelector('#booking-detail-modal .modal-footer');
+          var deleteButton = document.createElement('button');
+          deleteButton.className = 'danger-button';
+          deleteButton.type = 'button';
+          deleteButton.id = 'delete-booking-button';
+          deleteButton.textContent = 'Hapus';
+          deleteButton.addEventListener('click', askDeleteBooking);
+          footer.insertBefore(deleteButton, document.getElementById('edit-booking-button'));
+        }
+      }
+
+      function showModal(id) {
+        var modal = document.getElementById(id);
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+      }
+
+      function hideModal(id) {
+        document.getElementById(id).hidden = true;
+        if (Array.prototype.every.call(document.querySelectorAll('.modal-backdrop'), function (modal) { return modal.hidden; })) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      function updateRemainingAmount() {
+        var total = Number(document.getElementById('booking-total').value || 0);
+        var dp = Number(document.getElementById('booking-dp').value || 0);
+        document.getElementById('remaining-amount').textContent = 'Sisa tagihan: ' + formatCurrency(Math.max(0, total - dp));
+      }
+
+      function fleetAppearance(item) {
+        var text = String(item.warna || item.nama || '').trim();
+        if (/^#[0-9a-f]{6}$/i.test(text)) {
+          return { color: text.toUpperCase(), filter: 'none' };
+        }
+        var colors = [
+          { keys: ['hijau', 'emerald', 'giok', 'jade'], color: '#006948', filter: 'none' },
+          { keys: ['merah', 'red', 'crimson'], color: '#ba1a1a', filter: 'hue-rotate(280deg)' },
+          { keys: ['biru', 'blue', 'sapphire'], color: '#006194', filter: 'hue-rotate(160deg)' },
+          { keys: ['kuning', 'amber', 'yellow'], color: '#eab308', filter: 'hue-rotate(45deg)' },
+          { keys: ['ungu', 'violet', 'purple'], color: '#7e22ce', filter: 'hue-rotate(220deg)' },
+          { keys: ['oranye', 'orange'], color: '#ea580c', filter: 'hue-rotate(35deg)' },
+          { keys: ['silver', 'abu', 'grey', 'gray'], color: '#CFD8E8', filter: 'grayscale(1)' }
+        ];
+        var normalizedText = text.toLowerCase();
+        var matchedColor = colors.filter(function (entry) {
+          return entry.keys.some(function (key) { return normalizedText.indexOf(key) !== -1; });
+        })[0];
+        var appearance = matchedColor
+          ? { color: matchedColor.color, filter: matchedColor.filter }
+          : fleetPalette[0];
+        document.documentElement.style.setProperty('--fleet-color', appearance.color);
+        return appearance;
+      }
+
+      function bookingCoversDate(booking, key) {
+        var start = dateKey(booking.tanggalMulai);
+        var end = dateKey(booking.tanggalSelesai || booking.tanggalMulai);
+        return start && end && start <= key && end >= key;
+      }
+
+      function findBookingConflicts(startKey, endKey) {
+        var blocking = [];
+        var returnDay = [];
+        fleetBookings.forEach(function (booking) {
+          var existingStart = dateKey(booking.tanggalMulai);
+          var existingEnd = dateKey(booking.tanggalSelesai || booking.tanggalMulai);
+          var isCurrentBooking = currentBooking && currentBooking.id &&
+            String(booking.id) === String(currentBooking.id);
+          if (!isBookingActive(booking) || isCurrentBooking ||
+              !existingStart || !existingEnd || existingStart > existingEnd ||
+              existingStart > endKey || existingEnd < startKey) return;
+
+          var overlapStart = existingStart > startKey ? existingStart : startKey;
+          var overlapEnd = existingEnd < endKey ? existingEnd : endKey;
+          if (overlapStart === overlapEnd && overlapStart === existingEnd && overlapStart === startKey) {
+            returnDay.push(booking);
+          } else {
+            blocking.push(booking);
+          }
+        });
+        return { blocking: blocking, returnDay: returnDay };
+      }
+
+      function showBookingConflictWarning(conflicts, startKey, endKey, canSave, payload) {
+        var conflictLines = conflicts.map(function (booking) {
+          var existingStart = dateKey(booking.tanggalMulai);
+          var existingEnd = dateKey(booking.tanggalSelesai || booking.tanggalMulai);
+          var overlapStart = existingStart > startKey ? existingStart : startKey;
+          var overlapEnd = existingEnd < endKey ? existingEnd : endKey;
+          var overlapDates = formatLongDate(overlapStart);
+          if (overlapStart !== overlapEnd) overlapDates += ' – ' + formatLongDate(overlapEnd);
+          return (booking.namaPelanggan || 'Penyewa') + ' · ' +
+            (booking.tujuan || 'Tujuan belum diisi') + ' · ' + overlapDates;
+        });
+        document.getElementById('booking-conflict-title').textContent = canSave
+          ? 'Perhatian Jadwal Armada'
+          : 'Armada Sudah Dipesan';
+        document.querySelector('#booking-conflict-modal .confirm-copy').textContent = canSave
+          ? 'Hati-hati, tanggal itu kemungkinan armada masih berada di jalan.'
+          : 'Jadwal pesanan baru bertabrakan dengan pesanan yang sudah tercatat. Ubah tanggal sebelum menyimpan.';
+        document.getElementById('booking-conflict-list').textContent = conflictLines.join('\n');
+        document.getElementById('confirm-boundary-booking-button').hidden = !canSave;
+        pendingBookingPayload = canSave ? payload : null;
+        showModal('booking-conflict-modal');
+      }
+
+      function isBookingActive(booking) {
+        return String(booking.status || '').toLowerCase() !== 'dibatalkan';
+      }
+
+      function parseDate(value) {
+        if (!value) return null;
+        var date = value instanceof Date ? new Date(value.getFullYear(), value.getMonth(), value.getDate()) :
+          new Date(String(value).slice(0, 10) + 'T00:00:00');
+        return isNaN(date.getTime()) ? null : date;
+      }
+
+      function dateKey(value) {
+        var date = parseDate(value);
+        if (!date) return '';
+        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+      }
+
+      function accessibleDate(date) {
+        return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+      }
+
+      function formatDate(value) {
+        var date = parseDate(value);
+        return date ? new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short' }).format(date) : '';
+      }
+
+      function formatLongDate(value) {
+        var date = parseDate(value);
+        return date ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(date) : '';
+      }
+
+      function formatDateRange(start, end) {
+        var startText = formatDate(start);
+        var endText = formatDate(end || start);
+        if (!startText) return 'Tanggal belum diisi';
+        return startText === endText ? startText : startText + ' – ' + endText;
+      }
+
+      function formatTime(value) {
+        var time = String(value || '').trim();
+        var match = /^(\d{1,2}):([0-5]\d)$/.exec(time);
+        if (!match) return '';
+        var hour = Number(match[1]);
+        if (hour > 23) return '';
+        return String(hour % 12 || 12).padStart(2, '0') + '.' + match[2];
+      }
+
+      function populateDepartureTimeOptions() {
+        var hourSelect = document.getElementById('booking-hour');
+        var minuteSelect = document.getElementById('booking-minute');
+        for (var hour = 1; hour <= 12; hour++) {
+          var hourOption = document.createElement('option');
+          hourOption.value = String(hour).padStart(2, '0');
+          hourOption.textContent = String(hour).padStart(2, '0');
+          hourSelect.appendChild(hourOption);
+        }
+        for (var minute = 0; minute < 60; minute++) {
+          var minuteOption = document.createElement('option');
+          minuteOption.value = String(minute).padStart(2, '0');
+          minuteOption.textContent = String(minute).padStart(2, '0');
+          minuteSelect.appendChild(minuteOption);
+        }
+      }
+
+      function normalizeTimeInput(value) {
+        var time = String(value || '').trim().replace('.', ':');
+        var match = /^(\d{1,2}):([0-5]\d)$/.exec(time);
+        if (!match) return '';
+        var hour = Number(match[1]);
+        if (hour > 23) return '';
+        return String(hour % 12 || 12).padStart(2, '0') + ':' + match[2];
+      }
+
+      function timeToStorage(value, period) {
+        var match = /^(\d{1,2}):([0-5]\d)$/.exec(String(value || '').trim());
+        if (!match) return '';
+        var hour = Number(match[1]);
+        if (hour < 1 || hour > 12) return '';
+        if (period === 'Pagi') hour = hour === 12 ? 0 : hour;
+        else if (period === 'Malam') hour = hour === 12 ? 0 : hour + 12;
+        else hour = hour === 12 ? 12 : hour + 12;
+        return String(hour).padStart(2, '0') + ':' + match[2];
+      }
+
+      function periodFromTime(value) {
+        var hour = Number(String(value || '').split(/[:.]/)[0]);
+        if (!isFinite(hour)) return '';
+        if (hour < 11) return 'Pagi';
+        if (hour < 15) return 'Siang';
+        if (hour < 18) return 'Sore';
+        return 'Malam';
+      }
+
+      function periodClass(value) {
+        return String(value || '').toLowerCase();
+      }
+
+      function statusClass(value) {
+        var status = String(value || '').toLowerCase();
+        if (status === 'lunas') return 'lunas';
+        if (status === 'dp masuk') return 'dp';
+        if (status === 'dibatalkan') return 'cancelled';
+        return 'menunggu';
+      }
+
+      function formatCurrency(value) {
+        return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+      }
+
+      function titleCase(value) {
+        var text = String(value || '').toLowerCase();
+        return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+      }
+
+      function normalizeBookingStatus(value) {
+        var status = String(value || '').toLowerCase();
+        if (status === 'dp masuk') return 'DP Masuk';
+        if (status === 'lunas') return 'Lunas';
+        if (status === 'dibatalkan') return 'Dibatalkan';
+        return 'Menunggu';
+      }
+
+      function cssEscape(value) {
+        if (window.CSS && typeof window.CSS.escape === 'function') return window.CSS.escape(value);
+        return value.replace(/["\\]/g, '\\$&');
+      }
+
+      function showNotice(text, loginLink) {
+        notice.replaceChildren();
+        notice.classList.remove('info');
+        notice.appendChild(document.createTextNode(text));
+        if (loginLink && appUrl) {
+          var link = document.createElement('a');
+          link.href = routeUrl('login');
+          link.textContent = 'Masuk';
+          notice.appendChild(link);
+        }
+        notice.classList.add('show');
+      }
+
+      function hideNotice() {
+        notice.classList.remove('show', 'info');
+        notice.replaceChildren();
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove('show'); }, 2500);
+      }
+    })();
+  </script>
+</body>
+</html>

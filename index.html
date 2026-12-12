@@ -68,8 +68,8 @@
     <div class="login-content">
       <header class="brand">
         <div class="brand-mark"><span class="material-symbols-outlined">directions_bus</span></div>
-        <h1>ANGGORO TRANS V2</h1>
-        <p>Sistem Rekap Booking Bus</p>
+        <h1>ANGGORO TRANS</h1>
+        <p>Sistem Rekap Booking</p>
       </header>
 
       <section class="login-card" aria-label="Form masuk">
@@ -111,9 +111,9 @@
       </section>
 
       <footer class="support">
-        <button class="support-button" id="support-button" type="button">
-          <span class="material-symbols-outlined" aria-hidden="true">chat</span>
-          <span>Bantuan Akun? Hubungi Dispatcher</span>
+        <button class="support-button" id="install-button" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">install_mobile</span>
+          <span>Instal Aplikasi</span>
         </button>
         <p class="footer-note">PO Anggoro Trans Jombang</p>
       </footer>
@@ -131,7 +131,9 @@
       var submitLabel = document.getElementById('submit-label');
       var submitIcon = document.getElementById('submit-icon');
       var kernetButton = document.getElementById('kernet-button');
+      var installButton = document.getElementById('install-button');
       var message = document.getElementById('form-message');
+      var deferredInstallPrompt = null;
 
       try {
         var savedUsername = localStorage.getItem('anggoro.username');
@@ -148,8 +150,33 @@
         this.title = visible ? 'Sembunyikan password' : 'Tampilkan password';
       });
 
-      document.getElementById('support-button').addEventListener('click', function () {
-        showMessage('Silakan hubungi Dispatcher PO Anggoro Trans untuk bantuan akun.', false);
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        installButton.disabled = true;
+        installButton.querySelector('span:last-child').textContent = 'Aplikasi Terpasang';
+      });
+
+      installButton.addEventListener('click', async function () {
+        if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+          showMessage('Aplikasi sudah terpasang di perangkat ini.', false);
+          return;
+        }
+        if (!deferredInstallPrompt) {
+          var isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+          showMessage(isAppleMobile
+            ? 'Untuk memasang aplikasi, pilih Bagikan lalu Tambahkan ke Layar Utama.'
+            : 'Opsi instal belum tersedia. Buka menu browser, lalu pilih Instal aplikasi atau Tambahkan ke layar utama.', false);
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        var choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        showMessage(choice.outcome === 'accepted' ? 'Aplikasi sedang dipasang.' : 'Instalasi dibatalkan.', false);
       });
 
       function showMessage(text, isError) {

@@ -1,4 +1,4 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbx6-xrGhSuh5XtZ531QKPCDvXbmUdnepbJtf6bMzonmlET-o2En4uw0qZHVDOiYZjmw/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbx6-xrGhSuh5XtZ53lQK5WPCDvXbmUdnepbJtf6bMzonmlET-o2En4uw0qZHVDOiYZjmw/exec";
 
 async function callApi(action, data, token) {
   if (!API_URL || API_URL.includes("TEMPEL_URL")) {
@@ -29,7 +29,9 @@ async function callApi(action, data, token) {
   return result.data;
 }
 
-if ("serviceWorker" in navigator) {
+if (typeof window !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    "serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("./sw.js").catch(function (error) {
       console.error("Service Worker gagal didaftarkan:", error);

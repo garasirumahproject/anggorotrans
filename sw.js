@@ -1,4 +1,4 @@
-const CACHE_NAME = "anggoro-trans-v1";
+const CACHE_NAME = "anggoro-trans-v2";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const APP_ASSETS = [
   "./icon-512.png"
 ];
 
+if (typeof self !== "undefined" && typeof self.addEventListener === "function") {
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -63,6 +64,27 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
+  if (requestUrl.pathname.endsWith("/config.js")) {
+    event.respondWith(
+      fetch(event.request)
+        .then(function (response) {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(function (cache) {
+              cache.put(event.request, copy);
+            });
+          }
+          return response;
+        })
+        .catch(function () {
+          return caches.match(event.request).then(function (cached) {
+            return cached || Response.error();
+          });
+        })
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then(function (cached) {
       if (cached) return cached;
@@ -78,3 +100,4 @@ self.addEventListener("fetch", function (event) {
     })
   );
 });
+}

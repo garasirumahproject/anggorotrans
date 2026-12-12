@@ -30,11 +30,7 @@
     .login-card{padding:20px;border:1px solid rgba(15,23,42,.035);border-radius:17px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.03)}
     .form{display:grid;gap:14px}
     .field{display:grid;gap:6px}
-    .field-label,.forgot-link{font-size:12px;font-weight:600;line-height:16px}
-    .field-label{color:#3d4a42}
-    .password-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .forgot-link{color:#006948;text-decoration:none}
-    .forgot-link:hover{text-decoration:underline}
+    .field-label{color:#3d4a42;font-size:12px;font-weight:600;line-height:16px}
     .input-wrap{position:relative;display:flex;align-items:center}
     .input-icon{position:absolute;left:12px;color:#6d7a72;font-size:19px;pointer-events:none}
     .text-input{width:100%;height:44px;padding:0 42px 0 38px;border:1px solid transparent;border-radius:12px;outline:none;background:#f2f3ff;color:#131b2e;font-size:14px}
@@ -87,6 +83,7 @@
           </div>
 
           <div class="field">
+            <label class="field-label" for="password">Password</label>
             <div class="input-wrap">
               <span class="material-symbols-outlined input-icon" aria-hidden="true">lock</span>
               <input class="text-input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
@@ -144,11 +141,6 @@
         document.getElementById('eye-icon').textContent = visible ? 'visibility_off' : 'visibility';
         this.setAttribute('aria-label', visible ? 'Sembunyikan password' : 'Tampilkan password');
         this.title = visible ? 'Sembunyikan password' : 'Tampilkan password';
-      });
-
-      document.getElementById('forgot-password').addEventListener('click', function (event) {
-        event.preventDefault();
-        showMessage('Silakan hubungi Dispatcher PO Anggoro Trans untuk bantuan reset sandi.', false);
       });
 
       document.getElementById('support-button').addEventListener('click', function () {

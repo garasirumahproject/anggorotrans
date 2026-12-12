@@ -251,6 +251,13 @@
       align-items: center;
       gap: 8px;
     }
+    .tomorrow-title-copy {
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0 5px;
+    }
     .section-marker {
       width: 8px;
       height: 18px;
@@ -454,6 +461,13 @@
       color: var(--primary);
       font-size: 14px;
     }
+    .agenda-date-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 14px;
+      white-space: nowrap;
+    }
     .agenda-card {
       overflow: hidden;
       border: 1px solid rgba(15, 23, 42, .035);
@@ -644,7 +658,7 @@
       .nav-item { min-width: 58px; }
     }
     .agenda-header, .agenda-row {
-      grid-template-columns: 24px minmax(0, 1.08fr) minmax(0, 1fr) minmax(52px, .72fr) 32px;
+      grid-template-columns: 24px minmax(0, 1.08fr) minmax(0, 1fr) minmax(52px, .72fr) 68px;
       column-gap: 4px;
     }
     .col-day, .col-renter, .col-destination, .col-departure, .col-action { grid-column: auto; }
@@ -652,7 +666,7 @@
     .col-renter { min-width: 0; padding-right: 0; }
     .col-destination { min-width: 0; padding-right: 0; }
     .col-departure { text-align: right; }
-    .col-action { display: grid; place-items: center; }
+    .col-action { display: flex; align-items: center; justify-content: center; gap: 4px; }
     .agenda-view-button {
       width: 32px;
       height: 32px;
@@ -666,6 +680,22 @@
       cursor: pointer;
       transition: color .15s, background .15s, transform .15s;
     }
+    .agenda-wa-button {
+      min-width: 30px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      border-radius: 7px;
+      color: #fff;
+      background: var(--primary);
+      font-size: 9px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .agenda-wa-button:hover { background: #00855d; }
+    .agenda-wa-button[hidden] { display: none; }
     .agenda-view-button:hover { color: var(--primary); background: rgba(0, 105, 72, .1); }
     .agenda-view-button:active { transform: scale(.94); }
     .agenda-view-button .material-symbols-outlined { font-size: 17px; }
@@ -901,6 +931,34 @@
           </div>
         </div>
       </section>
+
+      <section class="content-section agenda-section" aria-labelledby="tomorrow-heading">
+        <div class="section-heading">
+          <div class="section-title-wrap">
+            <span class="section-marker blue" aria-hidden="true"></span>
+            <div class="tomorrow-title-copy">
+              <h2 class="section-title" id="tomorrow-heading">Agenda Besok :</h2>
+              <span class="agenda-date-label" id="tomorrow-date-label"></span>
+            </div>
+          </div>
+          <span class="agenda-count">
+            <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+            <span id="tomorrow-count">Memuat...</span>
+          </span>
+        </div>
+        <div class="agenda-card">
+          <div class="agenda-header" aria-hidden="true">
+            <div class="col-day">TGL</div>
+            <div class="col-renter">Penyewa</div>
+            <div class="col-destination">Tujuan</div>
+            <div class="col-departure">Berangkat</div>
+            <div class="col-action"></div>
+          </div>
+          <div id="tomorrow-list" aria-live="polite">
+            <div class="agenda-empty">Memuat agenda besok...</div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <nav class="bottom-nav" id="bottom-nav" aria-label="Navigasi utama">
@@ -1045,6 +1103,7 @@
         <button class="agenda-view-button" data-view-booking type="button" aria-label="Lihat detail pesanan">
           <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
         </button>
+        <a class="agenda-wa-button" data-send-reminder target="_blank" rel="noopener noreferrer" hidden>WA</a>
       </div>
     </div>
   </template>
@@ -1056,6 +1115,9 @@
       var fleetSummary = document.getElementById('fleet-summary');
       var agendaList = document.getElementById('agenda-list');
       var agendaCount = document.getElementById('agenda-count');
+      var tomorrowList = document.getElementById('tomorrow-list');
+      var tomorrowCount = document.getElementById('tomorrow-count');
+      var tomorrowDateLabel = document.getElementById('tomorrow-date-label');
       var notice = document.getElementById('page-notice');
       var toast = document.getElementById('toast');
       var pageLoader = document.getElementById('page-loader');
@@ -1064,6 +1126,7 @@
       var toastTimer;
       var dashboardData;
       var dashboardReady = false;
+      var initialTomorrow = getTomorrowDateInfo();
       var busImageUrl = 'https://lh3.googleusercontent.com/aida-public/AB6AXuAG-MM0dg_cdmMRfpJXaioAlgn54b1UJdc5phrJc4_JouEFttEmGu9cWo-KgXkzTwNEH0QylfvXBojA_dhZpWXWKdfgyHv4UQZ41emYwbW0M9ZPFNV_IfvvmvvYjEF7Em0nLXQM1jlkbWa51r-hopwbOHt7oQxqyA2a6uB4zqYkzB1XZOkekaBaB-h-lj46--ad3V8adQ-bOu8xPF8roqrM7L98UtOJFMI1iCJHmw4';
       var fleetColors = [
         { color: '#006948', filter: 'none' },
@@ -1079,6 +1142,7 @@
         day: 'numeric',
         month: 'long'
       }).format(new Date());
+      tomorrowDateLabel.textContent = initialTomorrow.weekday + ', ' + initialTomorrow.dateLabel;
 
       setAccountDisplay();
       bindNavigation();
@@ -1189,8 +1253,14 @@
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.', true);
           return;
         }
-        callApi('getDashboardData', {}, token)
-          .then(function (data) {
+        Promise.all([
+          callApi('getDashboardData', {}, token),
+          callApi('getBookings', {}, token)
+        ])
+          .then(function (results) {
+            var data = results[0];
+            if (!Array.isArray(results[1])) throw new Error('Daftar booking tidak memiliki format yang benar.');
+            data.allBookings = results[1];
             dashboardData = data;
             dashboardReady = true;
             renderDashboardWhenReady();
@@ -1221,14 +1291,34 @@
       }
 
       function renderDashboard(data) {
-        if (!data || !Array.isArray(data.fleets) || !Array.isArray(data.todayBookings)) {
+        if (!data || !Array.isArray(data.fleets) || !Array.isArray(data.todayBookings) ||
+            !Array.isArray(data.allBookings)) {
           hidePageLoader();
           showNotice('Respons data Beranda tidak sesuai format yang diharapkan.', true);
           return;
         }
         hideNotice();
         renderFleets(data.fleets);
-        renderAgenda(data.todayBookings, data.fleets);
+        renderAgenda(
+          data.todayBookings,
+          data.fleets,
+          agendaList,
+          agendaCount,
+          'Belum ada perjalanan aktif hari ini.'
+        );
+        var tomorrow = getTomorrowDateInfo();
+        tomorrowDateLabel.textContent = tomorrow.weekday + ', ' + tomorrow.dateLabel;
+        var tomorrowBookings = data.allBookings.filter(function (booking) {
+          return bookingStartDateKey(booking) === tomorrow.key;
+        });
+        renderAgenda(
+          tomorrowBookings,
+          data.fleets,
+          tomorrowList,
+          tomorrowCount,
+          'Tidak ada jadwal mulai besok.',
+          tomorrow
+        );
         hidePageLoader();
       }
 
@@ -1282,12 +1372,12 @@
         });
       }
 
-      function renderAgenda(bookings, fleets) {
-        agendaList.replaceChildren();
-        agendaCount.textContent = bookings.length + ' Perjalanan';
+      function renderAgenda(bookings, fleets, list, count, emptyMessage, reminderDate) {
+        list.replaceChildren();
+        count.textContent = bookings.length + ' Perjalanan';
 
         if (!bookings.length) {
-          appendEmpty(agendaList, 'Belum ada perjalanan aktif hari ini.', 'agenda-empty');
+          appendEmpty(list, emptyMessage, 'agenda-empty');
           return;
         }
 
@@ -1314,8 +1404,57 @@
           viewButton.addEventListener('click', function () {
             openAgendaBooking(booking, assignedFleet, viewButton);
           });
-          agendaList.appendChild(row);
+          var reminderLink = row.querySelector('[data-send-reminder]');
+          if (reminderDate) {
+            reminderLink.href = createReminderUrl(booking, assignedFleet, reminderDate);
+            reminderLink.setAttribute('aria-label', 'Kirim pengingat WhatsApp untuk ' + (booking.namaPelanggan || 'booking'));
+            reminderLink.hidden = false;
+          }
+          list.appendChild(row);
         });
+      }
+
+      function getTomorrowDateInfo(today) {
+        var date = today ? new Date(today.getTime()) : new Date();
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() + 1);
+        var pad = function (value) { return String(value).padStart(2, '0'); };
+        return {
+          date: date,
+          key: date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()),
+          weekday: new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(date),
+          dateLabel: new Intl.DateTimeFormat('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(date)
+        };
+      }
+
+      function bookingStartDateKey(booking) {
+        var value = String(booking && booking.tanggalMulai || '').trim();
+        return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : '';
+      }
+
+      function createReminderUrl(booking, fleet, tomorrow) {
+        function safeValue(value, fallback) {
+          if (value === undefined || value === null) return fallback;
+          var text = String(value).trim();
+          return !text || /^(undefined|null)$/i.test(text) ? fallback : text;
+        }
+
+        var fleetColor = safeValue(fleet && fleet.warna, 'belum diketahui');
+        var plate = safeValue(fleet && fleet.plat, 'belum tersedia');
+        var departureTime = safeValue(booking && booking.jamBerangkat, 'belum ditentukan');
+        var message = 'Halo, pengingat jadwal: Armada warna ' + fleetColor +
+          ' dengan nopol ' + plate + ' besok hari ' + tomorrow.weekday +
+          ' tanggal ' + tomorrow.dateLabel + ' berangkat jam ' + departureTime +
+          ', mohon mempersiapkan armada dengan baik.';
+        var customer = safeValue(booking && booking.namaPelanggan, '');
+        var destination = safeValue(booking && booking.tujuan, '');
+        if (customer) message += '\nPenyewa: ' + customer;
+        if (destination) message += '\nTujuan: ' + destination;
+        return 'https://api.whatsapp.com/send?text=' + encodeURIComponent(message);
       }
 
       function fleetAppearance(fleet, index) {
@@ -1405,6 +1544,11 @@
         if (!agendaList.querySelector('.agenda-row')) {
           agendaList.replaceChildren();
           appendEmpty(agendaList, 'Agenda belum dimuat.', 'agenda-empty');
+        }
+        tomorrowCount.textContent = '—';
+        if (!tomorrowList.querySelector('.agenda-row')) {
+          tomorrowList.replaceChildren();
+          appendEmpty(tomorrowList, 'Agenda besok belum dimuat.', 'agenda-empty');
         }
         notice.classList.add('show');
       }

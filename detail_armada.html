@@ -1048,22 +1048,8 @@
       populateDepartureTimeOptions();
       setAccountDisplay();
       setupNavigation();
-      bindPageTransitions();
       readLocation();
       bindControls();
-
-      function bindPageTransitions() {
-        document.addEventListener('click', function (event) {
-          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          var link = event.target.closest ? event.target.closest('a[href]') : null;
-          if (!link || link.hasAttribute('download')) return;
-          var target = (link.getAttribute('target') || '').toLowerCase();
-          var href = link.getAttribute('href');
-          if ((target && target !== '_top' && target !== '_self') || !href || href === '#' || /^javascript:/i.test(href)) return;
-          pageLoader.classList.remove('is-hidden');
-          pageLoader.setAttribute('aria-hidden', 'false');
-        });
-      }
 
       function hidePageLoader() {
         pageLoader.classList.add('is-hidden');
@@ -1098,7 +1084,7 @@
         }
 
         var params = new URLSearchParams(window.location.search);
-        fleetId = params.get('fleetId') || params.get('id') || '';
+        fleetId = String(params.get('fleetId') || params.get('id') || '').trim();
         loadPageData();
       }
 
@@ -1205,8 +1191,15 @@
             document.getElementById('orders-link').href = routeUrl('pesanan');
             fleet = result.fleet;
             if (!fleet) {
+              var cachedSnapshot = loadAppSnapshot();
+              cachedSnapshot = normalizeAppSnapshot(cachedSnapshot);
+              fleet = cachedSnapshot.fleets.filter(function (item) {
+                return String(item.id) === String(fleetId);
+              })[0] || null;
+            }
+            if (!fleet) {
               hidePageLoader();
-              showNotice('Armada yang diminta tidak ditemukan.');
+              showNotice('Armada yang diminta tidak ditemukan pada data terbaru.');
               return;
             }
             fleetBookings = result.bookings;

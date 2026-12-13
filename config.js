@@ -92,7 +92,7 @@ function normalizeAppSnapshot(snapshot) {
 
   async function fetchPage(url) {
     const target = new URL(url, window.location.href);
-    const key = target.pathname + target.search;
+    const key = target.pathname + (target.pathname.endsWith("detail_armada.html") ? "" : target.search);
     if (pageCache.has(key)) return pageCache.get(key);
     const response = await fetch(target.href, { credentials: "same-origin", cache: "no-cache" });
     if (!response.ok) throw new Error("Halaman gagal dimuat (HTTP " + response.status + ").");
@@ -133,11 +133,11 @@ function normalizeAppSnapshot(snapshot) {
       const html = await fetchPage(target.href);
       const parser = new DOMParser();
       const nextDocument = parser.parseFromString(html, "text/html");
+      if (replaceState) history.replaceState({ spa: true }, "", target.pathname + target.search);
+      else history.pushState({ spa: true }, "", target.pathname + target.search);
       copyPageHead(nextDocument);
       document.body.innerHTML = nextDocument.body.innerHTML;
       executeInlineScripts(document.body);
-      if (replaceState) history.replaceState({ spa: true }, "", target.pathname + target.search);
-      else history.pushState({ spa: true }, "", target.pathname + target.search);
       window.scrollTo(0, 0);
     } catch (error) {
       document.querySelectorAll('.page-loader').forEach(function (loader) {
@@ -159,6 +159,20 @@ function normalizeAppSnapshot(snapshot) {
     event.preventDefault();
     navigateSpa(href, false);
   });
+
+  document.addEventListener("pointerover", function (event) {
+    const link = event.target.closest ? event.target.closest("a[href]") : null;
+    if (link && pageName(link.href)) fetchPage(link.href).catch(function () {});
+  });
+
+  function prefetchNavigationPages() {
+    document.querySelectorAll("a[href]").forEach(function (link) {
+      if (pageName(link.href)) fetchPage(link.href).catch(function () {});
+    });
+  }
+
+  if ("requestIdleCallback" in window) window.requestIdleCallback(prefetchNavigationPages, { timeout: 1200 });
+  else window.setTimeout(prefetchNavigationPages, 300);
 
   window.addEventListener("popstate", function () {
     navigateSpa(window.location.href, true);

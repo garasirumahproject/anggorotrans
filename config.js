@@ -140,7 +140,11 @@ function normalizeAppSnapshot(snapshot) {
       else history.pushState({ spa: true }, "", target.pathname + target.search);
       window.scrollTo(0, 0);
     } catch (error) {
-      window.location.href = target.href;
+      document.querySelectorAll('.page-loader').forEach(function (loader) {
+        loader.classList.add('is-hidden');
+        loader.setAttribute('aria-hidden', 'true');
+      });
+      window.location.assign(target.href);
     }
   }
 
@@ -185,7 +189,30 @@ async function callApi(action, data, token) {
     throw new Error("Permintaan API gagal (HTTP " + response.status + ").");
   }
   if (!result || result.success !== true) {
-    throw new Error(result && result.error ? result.error : "Permintaan API gagal.");
+    const apiError = result && result.error ? result.error : "Permintaan API gagal.";
+    if (action === "getAppSnapshot" && /Aksi API tidak dikenal|belum diisi/i.test(apiError)) {
+      const sessionUser = getStoredSessionUser();
+      const requests = [
+        callApi("getDashboardData", {}, token),
+        callApi("getBookings", {}, token)
+      ];
+      if (sessionUser && sessionUser.role === "owner") {
+        requests.push(callApi("getUsers", {}, token));
+      }
+      const legacyResults = await Promise.all(requests);
+      const dashboard = legacyResults[0] || {};
+      const bookings = Array.isArray(legacyResults[1]) ? legacyResults[1] : [];
+      const users = Array.isArray(legacyResults[2]) ? legacyResults[2] : [];
+      return normalizeAppSnapshot({
+        user: sessionUser,
+        fleets: Array.isArray(dashboard.fleets) ? dashboard.fleets : [],
+        bookings: bookings,
+        todayBookings: Array.isArray(dashboard.todayBookings) ? dashboard.todayBookings : [],
+        users: users,
+        webAppUrl: dashboard.webAppUrl || ""
+      });
+    }
+    throw new Error(apiError);
   }
   return result.data;
 }

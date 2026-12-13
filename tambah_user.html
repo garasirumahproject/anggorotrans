@@ -887,15 +887,18 @@
         }
         var cachedSnapshot = loadAppSnapshot();
         if (cachedSnapshot && Array.isArray(cachedSnapshot.users)) {
+          cachedSnapshot = normalizeAppSnapshot(cachedSnapshot);
           users = cachedSnapshot.users;
           usersReady = true;
           if (!fleetLoadError) hideNotice();
           renderUsers();
           hideInitialLoaderWhenReady();
+          hidePageLoader();
         }
 
         callApi('getAppSnapshot', {}, token)
-          .then(function (snapshot) {
+          .then(function (rawSnapshot) {
+            var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = snapshot.users;
             if (!Array.isArray(result)) {
@@ -910,10 +913,10 @@
             hideInitialLoaderWhenReady();
           })
           .catch(function (error) {
-            hidePageLoader();
             showNotice(errorMessage(error, 'Daftar pengguna gagal dimuat.'));
             showEmpty('Daftar pengguna tidak dapat dimuat.');
-          });
+          })
+          .finally(hidePageLoader);
       }
 
       function loadPageData() {
@@ -924,7 +927,8 @@
           return;
         }
         callApi('getAppSnapshot', {}, token)
-          .then(function (snapshot) {
+          .then(function (rawSnapshot) {
+            var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = { users: snapshot.users, fleets: snapshot.fleets };
             if (!result || !Array.isArray(result.users) || !Array.isArray(result.fleets)) {
@@ -947,11 +951,11 @@
             hidePageLoader();
           })
           .catch(function (error) {
-            hidePageLoader();
             fleetLoadError = errorMessage(error, 'Halaman pengguna gagal dimuat.');
             showNotice(fleetLoadError);
             showEmpty('Daftar pengguna tidak dapat dimuat.');
-          });
+          })
+          .finally(hidePageLoader);
       }
 
       function renderUsers() {
@@ -1266,6 +1270,18 @@
           fleetIds: selectedFleetIds
         };
         var wasEditing = Boolean(editingUser);
+        mutateAppSnapshot(function (snapshot) {
+          var index = snapshot.users.findIndex(function (item) {
+            return String(item.id) === String(payload.id);
+          });
+          var optimisticUser = Object.assign({}, payload, {
+            id: payload.id || 'pending-' + Date.now(),
+            aktif: true,
+            password: undefined
+          });
+          if (payload.id && index >= 0) snapshot.users[index] = Object.assign({}, snapshot.users[index], optimisticUser);
+          else if (!payload.id) snapshot.users.unshift(optimisticUser);
+        });
         saveButton.disabled = true;
         document.getElementById('save-user-label').textContent = 'Menyimpan...';
         callApi('saveUser', payload, token)
@@ -1302,6 +1318,11 @@
           showToast('Sesi login tidak ditemukan. Silakan masuk kembali.');
           return;
         }
+        mutateAppSnapshot(function (snapshot) {
+          snapshot.users = snapshot.users.filter(function (item) {
+            return String(item.id) !== String(targetDeleteUser.id);
+          });
+        });
         var button = document.getElementById('confirm-delete');
         button.disabled = true;
         button.textContent = 'Menghapus...';

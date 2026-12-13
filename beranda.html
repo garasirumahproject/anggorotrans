@@ -1274,19 +1274,23 @@
           return;
         }
         var cachedSnapshot = loadAppSnapshot();
-        if (cachedSnapshot) applyAppSnapshot(cachedSnapshot);
+        if (cachedSnapshot) {
+          applyAppSnapshot(normalizeAppSnapshot(cachedSnapshot));
+          hidePageLoader();
+        }
 
         callApi('getAppSnapshot', {}, token)
-          .then(function (snapshot) {
+          .then(function (rawSnapshot) {
+            var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             if (!applyAppSnapshot(snapshot)) {
               throw new Error('Respons snapshot Beranda tidak sesuai format yang diharapkan.');
             }
           })
           .catch(function (error) {
-            hidePageLoader();
             showNotice(error && error.message ? error.message : 'Data Beranda gagal dimuat.', true);
           })
+          .finally(hidePageLoader)
       }
 
       function routeUrl(page, params) {

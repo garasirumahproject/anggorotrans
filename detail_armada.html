@@ -1164,6 +1164,7 @@
         }
         var cachedSnapshot = loadAppSnapshot();
         if (cachedSnapshot && Array.isArray(cachedSnapshot.fleets) && Array.isArray(cachedSnapshot.bookings)) {
+          cachedSnapshot = normalizeAppSnapshot(cachedSnapshot);
           var cachedFleet = cachedSnapshot.fleets.filter(function (item) {
             return String(item.id) === String(fleetId);
           })[0] || null;
@@ -1177,11 +1178,13 @@
             renderOrders();
             updateBookingPermissions();
             hideNotice();
+            hidePageLoader();
           }
         }
 
         callApi('getAppSnapshot', {}, token)
-          .then(function (snapshot) {
+          .then(function (rawSnapshot) {
+            var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = {
               fleet: snapshot.fleets.filter(function (item) {
@@ -1215,9 +1218,9 @@
             hidePageLoader();
           })
           .catch(function (error) {
-            hidePageLoader();
             showNotice(error && error.message ? error.message : 'Detail armada gagal dimuat.');
-          });
+          })
+          .finally(hidePageLoader);
       }
 
       function renderFleet() {
@@ -1560,6 +1563,13 @@
       }
 
       function persistBooking(payload) {
+        mutateAppSnapshot(function (snapshot) {
+          var index = snapshot.bookings.findIndex(function (item) {
+            return String(item.id) === String(payload.id);
+          });
+          if (payload.id && index >= 0) snapshot.bookings[index] = Object.assign({}, snapshot.bookings[index], payload);
+          else if (!payload.id) snapshot.bookings.unshift(Object.assign({}, payload, { id: 'pending-' + Date.now() }));
+        });
         saveButton.disabled = true;
         saveButton.querySelector('span:last-child').textContent = 'Menyimpan...';
         callApi('saveBooking', payload, token)
@@ -1604,6 +1614,12 @@
 
       function deleteBooking() {
         if (!currentBooking || !token) return;
+        var deletedBookingId = String(currentBooking.id);
+        mutateAppSnapshot(function (snapshot) {
+          snapshot.bookings = snapshot.bookings.filter(function (item) {
+            return String(item.id) !== deletedBookingId;
+          });
+        });
         var button = document.getElementById('confirm-delete-button');
         button.disabled = true;
         button.textContent = 'Menghapus...';

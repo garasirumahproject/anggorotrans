@@ -47,6 +47,120 @@ function clearAppSnapshot() {
   try { localStorage.removeItem(APP_SNAPSHOT_STORAGE_KEY); } catch (error) {}
 }
 
+function mutateAppSnapshot(mutator) {
+  try {
+    const cached = loadAppSnapshot(24 * 60 * 60 * 1000);
+    if (!cached || typeof mutator !== "function") return null;
+    const snapshot = normalizeAppSnapshot(cached);
+    mutator(snapshot);
+    saveAppSnapshot(snapshot);
+    return snapshot;
+  } catch (error) {
+    return null;
+  }
+}
+
+function normalizeAppSnapshot(snapshot) {
+  snapshot = snapshot && typeof snapshot === "object" ? snapshot : {};
+  return {
+    user: snapshot.user && typeof snapshot.user === "object" ? snapshot.user : null,
+    fleets: Array.isArray(snapshot.fleets) ? snapshot.fleets : [],
+    bookings: Array.isArray(snapshot.bookings) ? snapshot.bookings : [],
+    todayBookings: Array.isArray(snapshot.todayBookings) ? snapshot.todayBookings : [],
+    users: Array.isArray(snapshot.users) ? snapshot.users : [],
+    webAppUrl: snapshot.webAppUrl || ""
+  };
+}
+
+(function installClientSideNavigation() {
+  const SPA_PAGES = new Set(["beranda.html", "pesanan.html", "detail_armada.html", "tambah_armada.html", "tambah_user.html"]);
+  document.head.querySelectorAll("style, link[rel=stylesheet]").forEach(function (node) {
+    node.setAttribute("data-spa-page", "true");
+  });
+  const pageCache = new Map();
+
+  function pageName(url) {
+    try {
+      const target = new URL(url, window.location.href);
+      if (target.origin !== window.location.origin) return "";
+      const name = target.pathname.split("/").pop().toLowerCase();
+      return SPA_PAGES.has(name) ? name : "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  async function fetchPage(url) {
+    const target = new URL(url, window.location.href);
+    const key = target.pathname + target.search;
+    if (pageCache.has(key)) return pageCache.get(key);
+    const response = await fetch(target.href, { credentials: "same-origin", cache: "no-cache" });
+    if (!response.ok) throw new Error("Halaman gagal dimuat (HTTP " + response.status + ").");
+    const html = await response.text();
+    pageCache.set(key, html);
+    return html;
+  }
+
+  function copyPageHead(sourceDocument) {
+    document.title = sourceDocument.title || document.title;
+    document.head.querySelectorAll("style[data-spa-page], link[data-spa-page]").forEach(function (node) {
+      node.remove();
+    });
+    sourceDocument.head.querySelectorAll("style, link[rel=stylesheet], meta[name=theme-color]").forEach(function (node) {
+      const copy = node.cloneNode(true);
+      copy.setAttribute("data-spa-page", "true");
+      document.head.appendChild(copy);
+    });
+  }
+
+  function executeInlineScripts(container) {
+    Array.from(container.querySelectorAll("script")).forEach(function (oldScript) {
+      if (oldScript.src) return;
+      const script = document.createElement("script");
+      script.text = oldScript.textContent || "";
+      oldScript.replaceWith(script);
+    });
+  }
+
+  async function navigateSpa(url, replaceState) {
+    const target = new URL(url, window.location.href);
+    const name = pageName(target.href);
+    if (!name) {
+      window.location.href = target.href;
+      return;
+    }
+    try {
+      const html = await fetchPage(target.href);
+      const parser = new DOMParser();
+      const nextDocument = parser.parseFromString(html, "text/html");
+      copyPageHead(nextDocument);
+      document.body.innerHTML = nextDocument.body.innerHTML;
+      executeInlineScripts(document.body);
+      if (replaceState) history.replaceState({ spa: true }, "", target.pathname + target.search);
+      else history.pushState({ spa: true }, "", target.pathname + target.search);
+      window.scrollTo(0, 0);
+    } catch (error) {
+      window.location.href = target.href;
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest ? event.target.closest("a[href]") : null;
+    if (!link) return;
+    const target = link.getAttribute("target");
+    if (target && target !== "_self" && target !== "_top") return;
+    const href = link.getAttribute("href");
+    if (!href || href.charAt(0) === "#" || pageName(href) === "") return;
+    event.preventDefault();
+    navigateSpa(href, false);
+  });
+
+  window.addEventListener("popstate", function () {
+    navigateSpa(window.location.href, true);
+  });
+})();
+
 async function callApi(action, data, token) {
   if (!API_URL || API_URL.includes("TEMPEL_URL")) {
     throw new Error("URL Google Apps Script belum dikonfigurasi di config.js.");

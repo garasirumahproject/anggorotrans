@@ -896,12 +896,15 @@
         }
         var cachedSnapshot = loadAppSnapshot();
         if (cachedSnapshot && Array.isArray(cachedSnapshot.fleets)) {
+          cachedSnapshot = normalizeAppSnapshot(cachedSnapshot);
           fleets = cachedSnapshot.fleets;
           renderFleets();
+          hidePageLoader();
         }
 
         callApi('getAppSnapshot', {}, token)
-          .then(function (snapshot) {
+          .then(function (rawSnapshot) {
+            var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = { fleets: snapshot.fleets };
             if (!result || !Array.isArray(result.fleets)) {
@@ -919,9 +922,9 @@
             hidePageLoader();
           })
           .catch(function (error) {
-            hidePageLoader();
             showNotice(errorMessage(error, 'Daftar armada gagal dimuat.'));
-          });
+          })
+          .finally(hidePageLoader);
       }
 
       function renderFleets() {
@@ -1093,6 +1096,13 @@
           fasilitas: currentFleet && Array.isArray(currentFleet.fasilitas) ? currentFleet.fasilitas : []
         };
         var wasEditing = Boolean(currentFleet);
+        mutateAppSnapshot(function (snapshot) {
+          var index = snapshot.fleets.findIndex(function (item) {
+            return String(item.id) === String(payload.id);
+          });
+          if (payload.id && index >= 0) snapshot.fleets[index] = Object.assign({}, snapshot.fleets[index], payload);
+          else if (!payload.id) snapshot.fleets.unshift(Object.assign({}, payload, { id: 'pending-' + Date.now() }));
+        });
         setFormBusy(true);
         callApi('saveFleet', payload, token)
           .then(function () {
@@ -1115,6 +1125,11 @@
         }
         var name = fleet.nama || 'armada ini';
         if (!window.confirm('Hapus "' + name + '" dari daftar armada?')) return;
+        mutateAppSnapshot(function (snapshot) {
+          snapshot.fleets = snapshot.fleets.filter(function (item) {
+            return String(item.id) !== String(fleet.id);
+          });
+        });
         callApi('deleteFleet', { id: fleet.id }, token)
           .then(function () {
             showToast('Armada berhasil dihapus.');

@@ -1103,7 +1103,7 @@
         <button class="agenda-view-button" data-view-booking type="button" aria-label="Lihat detail pesanan">
           <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
         </button>
-        <!-- <a class="agenda-wa-button" data-send-reminder target="_blank" rel="noopener noreferrer" hidden>WA</a> -->
+        <a class="agenda-wa-button" data-send-reminder target="_blank" rel="noopener noreferrer" hidden>WA</a>
       </div>
     </div>
   </template>
@@ -1217,6 +1217,16 @@
         document.body.style.overflow = '';
         if (activeAgendaTrigger && activeAgendaTrigger.isConnected) activeAgendaTrigger.focus();
         activeAgendaTrigger = null;
+      }
+
+      function getCurrentRole() {
+        try {
+          var rawUser = sessionStorage.getItem('anggoro.user');
+          var storedUser = rawUser ? JSON.parse(rawUser) : null;
+          return storedUser ? String(storedUser.role || '').toLowerCase() : '';
+        } catch (error) {
+          return '';
+        }
       }
 
       function setAccountDisplay() {
@@ -1398,14 +1408,14 @@
           row.querySelector('[data-destination]').textContent = booking.tujuan || 'Tujuan belum diisi';
           row.querySelector('[data-time]').textContent = time || '—';
           row.querySelector('[data-period]').textContent = period ? period.toUpperCase() : '—';
-          row.querySelector('[data-period]').classList.add(period.toLowerCase());
+          if (period) row.querySelector('[data-period]').classList.add(period.toLowerCase());
           var viewButton = row.querySelector('[data-view-booking]');
           viewButton.setAttribute('aria-label', 'Lihat detail pesanan ' + (booking.namaPelanggan || ''));
           viewButton.addEventListener('click', function () {
             openAgendaBooking(booking, assignedFleet, viewButton);
           });
           var reminderLink = row.querySelector('[data-send-reminder]');
-          if (reminderDate) {
+          if (reminderDate && getCurrentRole() === 'owner') {
             reminderLink.href = createReminderUrl(booking, assignedFleet, reminderDate);
             reminderLink.setAttribute('aria-label', 'Kirim pengingat WhatsApp untuk ' + (booking.namaPelanggan || 'booking'));
             reminderLink.hidden = false;
@@ -1511,8 +1521,9 @@
       }
 
       function periodFromTime(value) {
-        var parts = value.split('.');
-        var hour = Number(parts[0]);
+        var match = String(value || '').match(/(\d{1,2})[:.](\d{2})/);
+        if (!match) return '';
+        var hour = Number(match[1]);
         if (hour < 11) return 'Pagi';
         if (hour < 15) return 'Siang';
         if (hour < 18) return 'Sore';

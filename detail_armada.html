@@ -1118,6 +1118,7 @@
           try {
             sessionStorage.removeItem('anggoro.session');
             sessionStorage.removeItem('anggoro.user');
+            clearAppSnapshot();
           } catch (error) {
             button.disabled = false;
             showNotice('Sesi browser tidak dapat dihapus; logout belum selesai.');
@@ -1161,8 +1162,35 @@
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.', true);
           return;
         }
-        callApi('getFleetDetailPageData', { id: fleetId }, token)
-          .then(function (result) {
+        var cachedSnapshot = loadAppSnapshot();
+        if (cachedSnapshot && Array.isArray(cachedSnapshot.fleets) && Array.isArray(cachedSnapshot.bookings)) {
+          var cachedFleet = cachedSnapshot.fleets.filter(function (item) {
+            return String(item.id) === String(fleetId);
+          })[0] || null;
+          if (cachedFleet) {
+            fleet = cachedFleet;
+            fleetBookings = cachedSnapshot.bookings.filter(function (booking) {
+              return String(booking.armadaId) === String(fleetId);
+            });
+            renderFleet();
+            renderCalendar();
+            renderOrders();
+            updateBookingPermissions();
+            hideNotice();
+          }
+        }
+
+        callApi('getAppSnapshot', {}, token)
+          .then(function (snapshot) {
+            saveAppSnapshot(snapshot);
+            var result = {
+              fleet: snapshot.fleets.filter(function (item) {
+                return String(item.id) === String(fleetId);
+              })[0] || null,
+              bookings: snapshot.bookings.filter(function (booking) {
+                return String(booking.armadaId) === String(fleetId);
+              })
+            };
             if (!result || !Array.isArray(result.bookings)) {
               hidePageLoader();
               showNotice('Data detail armada dari server tidak sesuai format yang diharapkan.');

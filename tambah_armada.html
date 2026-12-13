@@ -869,6 +869,7 @@
           try {
             sessionStorage.removeItem('anggoro.session');
             sessionStorage.removeItem('anggoro.user');
+            clearAppSnapshot();
           } catch (error) {
             button.disabled = false;
             showToast('Sesi browser tidak dapat dihapus; logout belum selesai.', true);
@@ -893,8 +894,16 @@
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.');
           return;
         }
-        callApi('getFleetPageData', {}, token)
-          .then(function (result) {
+        var cachedSnapshot = loadAppSnapshot();
+        if (cachedSnapshot && Array.isArray(cachedSnapshot.fleets)) {
+          fleets = cachedSnapshot.fleets;
+          renderFleets();
+        }
+
+        callApi('getAppSnapshot', {}, token)
+          .then(function (snapshot) {
+            saveAppSnapshot(snapshot);
+            var result = { fleets: snapshot.fleets };
             if (!result || !Array.isArray(result.fleets)) {
               hidePageLoader();
               showNotice('Respons halaman armada tidak sesuai format yang diharapkan.');

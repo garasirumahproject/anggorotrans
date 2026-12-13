@@ -386,8 +386,20 @@
           renderEmpty('Masuk kembali untuk memuat daftar pesanan.');
           return;
         }
-        callApi('getBookingsPageData', {}, token)
-          .then(function (result) {
+        var cachedSnapshot = loadAppSnapshot();
+        if (cachedSnapshot && Array.isArray(cachedSnapshot.bookings) && Array.isArray(cachedSnapshot.fleets)) {
+          orders = cachedSnapshot.bookings;
+          fleets = cachedSnapshot.fleets;
+          renderPage();
+        }
+
+        callApi('getAppSnapshot', {}, token)
+          .then(function (snapshot) {
+            saveAppSnapshot(snapshot);
+            var result = {
+              bookings: snapshot.bookings,
+              fleets: snapshot.fleets
+            };
             if (!result || !Array.isArray(result.bookings) || !Array.isArray(result.fleets)) {
               throw new Error('Data pesanan atau armada tidak memiliki format yang benar.');
             }
@@ -717,6 +729,7 @@
         revokeSession.then(function () {
           sessionStorage.removeItem('anggoro.session');
           sessionStorage.removeItem('anggoro.user');
+          clearAppSnapshot();
           window.location.href = 'index.html';
         }).catch(function (error) {
           button.disabled = false;

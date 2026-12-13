@@ -1248,6 +1248,16 @@
         if (role === 'driver' || role === 'kernet') document.getElementById('bottom-nav').classList.add('driver-view');
       }
 
+      function applyAppSnapshot(snapshot) {
+        if (!snapshot || !Array.isArray(snapshot.fleets) || !Array.isArray(snapshot.bookings) ||
+            !Array.isArray(snapshot.todayBookings)) return false;
+        snapshot.allBookings = snapshot.bookings;
+        dashboardData = snapshot;
+        dashboardReady = true;
+        renderDashboardWhenReady();
+        return true;
+      }
+
       function loadDashboard() {
         var token;
         try {
@@ -1263,17 +1273,15 @@
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.', true);
           return;
         }
-        Promise.all([
-          callApi('getDashboardData', {}, token),
-          callApi('getBookings', {}, token)
-        ])
-          .then(function (results) {
-            var data = results[0];
-            if (!Array.isArray(results[1])) throw new Error('Daftar booking tidak memiliki format yang benar.');
-            data.allBookings = results[1];
-            dashboardData = data;
-            dashboardReady = true;
-            renderDashboardWhenReady();
+        var cachedSnapshot = loadAppSnapshot();
+        if (cachedSnapshot) applyAppSnapshot(cachedSnapshot);
+
+        callApi('getAppSnapshot', {}, token)
+          .then(function (snapshot) {
+            saveAppSnapshot(snapshot);
+            if (!applyAppSnapshot(snapshot)) {
+              throw new Error('Respons snapshot Beranda tidak sesuai format yang diharapkan.');
+            }
           })
           .catch(function (error) {
             hidePageLoader();
@@ -1594,6 +1602,7 @@
           try {
             sessionStorage.removeItem('anggoro.session');
             sessionStorage.removeItem('anggoro.user');
+            clearAppSnapshot();
           } catch (error) {
             button.disabled = false;
             showToast('Sesi browser tidak dapat dihapus; logout belum selesai.');

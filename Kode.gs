@@ -52,6 +52,7 @@ function handleApiRequest_(action, params, allowWrite) {
       },
       loginKernetGuest: function () { return loginKernetGuest(); },
       logoutUser: function (p) { return logoutUser(apiToken_(p)); },
+      getAppSnapshot: function (p) { return getAppSnapshot(apiToken_(p)); },
       getDashboardData: function (p) { return getDashboardData(apiToken_(p)); },
       getFleets: function (p) { return getFleets(apiToken_(p)); },
       getFleetPageData: function (p) { return getFleetPageData(apiToken_(p)); },
@@ -73,7 +74,7 @@ function handleApiRequest_(action, params, allowWrite) {
       deleteUser: function (p) { return deleteUser(apiToken_(p), apiData_(p).id); }
     };
     const readOnlyActions = [
-      'getLoginStatus', 'getDashboardData', 'getFleets', 'getFleetPageData',
+      'getLoginStatus', 'getAppSnapshot', 'getDashboardData', 'getFleets', 'getFleetPageData',
       'getFleetPhotoDataUrl', 'getBookings', 'getBookingsPageData',
       'getFleetDetailPageData', 'getUsers', 'getUsersPageData'
     ];
@@ -184,6 +185,45 @@ function logoutUser(token) {
   const key = sessionKey_(token);
   CacheService.getScriptCache().remove(key);
   return true;
+}
+
+function getAppSnapshot(token) {
+  const user = requireSession_(token);
+  const fleets = fleetsWithPhotoUrls_(getAccessibleFleets_(user));
+  const bookings = getAccessibleBookings_(user).sort(sortByDateDescending_);
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const todayBookings = bookings.filter(function (booking) {
+    const startDate = dateValue_(booking.tanggalMulai);
+    const endDate = dateValue_(booking.tanggalSelesai || booking.tanggalMulai);
+    return startDate && startDate <= today && endDate >= today;
+  });
+  let users = [];
+  if (user.role === 'owner') {
+    users = readCachedRows_('Pengguna', 600).map(function (item) {
+      return {
+        id: item.id,
+        nama: item.nama,
+        username: item.username,
+        role: item.role,
+        aktif: toBoolean_(item.aktif),
+        fleetIds: Array.isArray(item.fleetIds) ? item.fleetIds : []
+      };
+    });
+  }
+  return {
+    user: {
+      id: user.id || '',
+      nama: user.nama || '',
+      username: user.username || '',
+      role: user.role || '',
+      guest: Boolean(user.guest)
+    },
+    fleets: fleets,
+    bookings: bookings,
+    todayBookings: todayBookings,
+    users: users,
+    webAppUrl: getWebAppUrl()
+  };
 }
 
 function getDashboardData(token) {
@@ -324,7 +364,7 @@ function getFleetDetailPageData(token, id) {
 }
 
 function getAccessibleFleets_(user) {
-  const fleets = readRows_('Armada');
+  const fleets = readCachedRows_('Armada', 600);
   if (user.role === 'owner' || user.role === 'dispatcher') return fleets;
   const allowedIds = Array.isArray(user.fleetIds) ? user.fleetIds.map(String) : [];
   return fleets.filter(function (fleet) {
@@ -333,7 +373,7 @@ function getAccessibleFleets_(user) {
 }
 
 function getAccessibleBookings_(user) {
-  const bookings = readRows_('Booking');
+  const bookings = readCachedRows_('Booking', 300);
   if (user.role === 'owner' || user.role === 'dispatcher') return bookings;
   const allowedIds = Array.isArray(user.fleetIds) ? user.fleetIds.map(String) : [];
   return bookings.filter(function (booking) {
@@ -531,6 +571,26 @@ function getSheet_(name) {
   return sheet;
 }
 
+function readCachedRows_(name, ttl) {
+  const cache = CacheService.getScriptCache();
+  const cacheKey = 'anggoro_rows_' + name.toLowerCase();
+  const cached = cache.get(cacheKey);
+  if (cached) {
+    try { return JSON.parse(cached); } catch (error) {}
+  }
+  const rows = readRows_(name);
+  try { cache.put(cacheKey, JSON.stringify(rows), ttl || 300); } catch (error) {}
+  return rows;
+}
+
+function invalidateDataCaches_(sheetName) {
+  const cache = CacheService.getScriptCache();
+  if (sheetName) cache.remove('anggoro_rows_' + sheetName.toLowerCase());
+  else ['Armada', 'Booking', 'Pengguna'].forEach(function (name) {
+    cache.remove('anggoro_rows_' + name.toLowerCase());
+  });
+}
+
 function readRows_(name) {
   const sheet = getSheet_(name);
   const headers = SHEETS[name];
@@ -561,39 +621,60 @@ function readRows_(name) {
 }
 
 function appendRow_(name, item) {
-  const headers = SHEETS[name];
-  getSheet_(name).appendRow(headers.map(function (header) {
-    return safeCellValue_(item[header] === undefined ? '' : item[header]);
-  }));
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const headers = SHEETS[name];
+    getSheet_(name).appendRow(headers.map(function (header) {
+      return safeCellValue_(item[header] === undefined ? '' : item[header]);
+    }));
+    invalidateDataCaches_(name);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function upsertRow_(name, item) {
-  const sheet = getSheet_(name);
-  const headers = SHEETS[name];
-  const ids = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getDisplayValues()
-    .map(function (row) { return row[0]; });
-  const index = ids.findIndex(function (id) { return String(id) === String(item.id); });
-  const values = headers.map(function (header) {
-    const value = item[header] === undefined ? '' : item[header];
-    return safeCellValue_(name === 'Armada' && header === 'fasilitas' && Array.isArray(value)
-      ? value.join(', ')
-      : value);
-  });
-  const row = index < 0 ? sheet.getLastRow() + 1 : index + 2;
-  if (name === 'Booking') {
-    sheet.getRange(row, headers.indexOf('telepon') + 1).setNumberFormat('@');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getSheet_(name);
+    const headers = SHEETS[name];
+    const ids = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getDisplayValues()
+      .map(function (row) { return row[0]; });
+    const index = ids.findIndex(function (id) { return String(id) === String(item.id); });
+    const values = headers.map(function (header) {
+      const value = item[header] === undefined ? '' : item[header];
+      return safeCellValue_(name === 'Armada' && header === 'fasilitas' && Array.isArray(value)
+        ? value.join(', ')
+        : value);
+    });
+    const row = index < 0 ? sheet.getLastRow() + 1 : index + 2;
+    if (name === 'Booking') {
+      sheet.getRange(row, headers.indexOf('telepon') + 1).setNumberFormat('@');
+    }
+    sheet.getRange(row, 1, 1, headers.length).setValues([values]);
+    invalidateDataCaches_(name);
+  } finally {
+    lock.releaseLock();
   }
-  sheet.getRange(row, 1, 1, headers.length).setValues([values]);
 }
 
 function deleteRow_(name, id) {
-  const sheet = getSheet_(name);
-  const ids = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getDisplayValues()
-    .map(function (row) { return row[0]; });
-  const index = ids.findIndex(function (rowId) { return String(rowId) === String(id); });
-  if (index < 0) throw new Error('Data tidak ditemukan.');
-  sheet.deleteRow(index + 2);
-  return true;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getSheet_(name);
+    const ids = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getDisplayValues()
+      .map(function (row) { return row[0]; });
+    const index = ids.findIndex(function (rowId) { return String(rowId) === String(id); });
+    if (index < 0) throw new Error('Data tidak ditemukan.');
+    sheet.deleteRow(index + 2);
+    invalidateDataCaches_(name);
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function createSession_(user) {

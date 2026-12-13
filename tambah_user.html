@@ -859,6 +859,7 @@
           try {
             sessionStorage.removeItem('anggoro.session');
             sessionStorage.removeItem('anggoro.user');
+            clearAppSnapshot();
           } catch (error) {
             button.disabled = false;
             showNotice('Sesi browser tidak dapat dihapus; logout belum selesai.');
@@ -884,8 +885,19 @@
           showEmpty('Masuk kembali untuk memuat daftar pengguna.');
           return;
         }
-        callApi('getUsers', {}, token)
-          .then(function (result) {
+        var cachedSnapshot = loadAppSnapshot();
+        if (cachedSnapshot && Array.isArray(cachedSnapshot.users)) {
+          users = cachedSnapshot.users;
+          usersReady = true;
+          if (!fleetLoadError) hideNotice();
+          renderUsers();
+          hideInitialLoaderWhenReady();
+        }
+
+        callApi('getAppSnapshot', {}, token)
+          .then(function (snapshot) {
+            saveAppSnapshot(snapshot);
+            var result = snapshot.users;
             if (!Array.isArray(result)) {
               hidePageLoader();
               showNotice('Respons daftar pengguna tidak sesuai format yang diharapkan.');
@@ -911,8 +923,10 @@
           showEmpty('Masuk kembali untuk memuat daftar pengguna.');
           return;
         }
-        callApi('getUsersPageData', {}, token)
-          .then(function (result) {
+        callApi('getAppSnapshot', {}, token)
+          .then(function (snapshot) {
+            saveAppSnapshot(snapshot);
+            var result = { users: snapshot.users, fleets: snapshot.fleets };
             if (!result || !Array.isArray(result.users) || !Array.isArray(result.fleets)) {
               hidePageLoader();
               showNotice('Respons halaman pengguna tidak sesuai format yang diharapkan.');

@@ -1,4 +1,51 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbx6-xrGhSuh5XtZ53lQK5WPCDvXbmUdnepbJtf6bMzonmlET-o2En4uw0qZHVDOiYZjmw/exec";
+const APP_SNAPSHOT_STORAGE_KEY = "anggoro.appSnapshot.v1";
+
+function getStoredSessionUser() {
+  try {
+    const rawUser = sessionStorage.getItem("anggoro.user");
+    return rawUser ? JSON.parse(rawUser) : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveAppSnapshot(snapshot) {
+  const sessionUser = getStoredSessionUser();
+  if (!snapshot || !sessionUser) return;
+  try {
+    localStorage.setItem(APP_SNAPSHOT_STORAGE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      sessionIdentity: {
+        id: String(sessionUser.id || ""),
+        username: String(sessionUser.username || "").toLowerCase(),
+        role: String(sessionUser.role || "").toLowerCase()
+      },
+      snapshot: snapshot
+    }));
+  } catch (error) {}
+}
+
+function loadAppSnapshot(maxAgeMs) {
+  const sessionUser = getStoredSessionUser();
+  if (!sessionUser) return null;
+  try {
+    const cached = JSON.parse(localStorage.getItem(APP_SNAPSHOT_STORAGE_KEY));
+    if (!cached || !cached.snapshot || !cached.sessionIdentity) return null;
+    if (Date.now() - Number(cached.savedAt || 0) > (maxAgeMs || 30 * 60 * 1000)) return null;
+    const identity = cached.sessionIdentity;
+    if (String(identity.id || "") !== String(sessionUser.id || "")) return null;
+    if (String(identity.username || "").toLowerCase() !== String(sessionUser.username || "").toLowerCase()) return null;
+    if (String(identity.role || "").toLowerCase() !== String(sessionUser.role || "").toLowerCase()) return null;
+    return cached.snapshot;
+  } catch (error) {
+    return null;
+  }
+}
+
+function clearAppSnapshot() {
+  try { localStorage.removeItem(APP_SNAPSHOT_STORAGE_KEY); } catch (error) {}
+}
 
 async function callApi(action, data, token) {
   if (!API_URL || API_URL.includes("TEMPEL_URL")) {

@@ -22,11 +22,9 @@
     button,input{font:inherit}
     .mobile-shell{display:flex;flex-direction:column;justify-content:flex-start;width:min(100%,412px);min-height:100vh;margin:0 auto;padding:24px 18px;background:#faf8ff;box-shadow:0 12px 40px rgba(15,23,42,.08)}
     .login-content{width:100%;max-width:380px;margin:0 auto}
-    .brand{text-align:center;padding:8px 0 24px}
-    .brand-mark{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 12px;border-radius:17px;background:#006948;color:#fff;box-shadow:0 2px 6px rgba(0,105,72,.14)}
-    .brand-mark .material-symbols-outlined{font-size:30px;font-variation-settings:"FILL" 1}
-    .brand h1{margin:0;color:#131b2e;font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:28px}
-    .brand p{margin:2px 0 0;color:#3d4a42;font-size:13px;line-height:18px}
+    .brand{text-align:center;padding:0 0 24px}
+    .brand-logo{display:block;width:250px;height:140px;margin:0 auto;object-fit:cover;object-position:center;mix-blend-mode:multiply}
+    .brand p{margin:0;color:#3d4a42;font-size:15px;line-height:20px}
     .login-card{padding:20px;border:1px solid rgba(15,23,42,.035);border-radius:17px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.03)}
     .form{display:grid;gap:14px}
     .field{display:grid;gap:6px}
@@ -67,8 +65,7 @@
   <main class="mobile-shell">
     <div class="login-content">
       <header class="brand">
-        <div class="brand-mark"><span class="material-symbols-outlined">directions_bus</span></div>
-        <h1>ANGGORO TRANS V2</h1>
+        <img class="brand-logo" src="icon-512.png" alt="Anggoro Group">
         <p>Sistem Rekap Booking Bus</p>
       </header>
 

@@ -574,7 +574,7 @@
     <main class="main-content">
       <section class="page-top" aria-labelledby="page-title">
         <div class="page-heading">
-          <a class="back-button" id="back-link" href="#" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
+          <a class="back-button" id="back-link" href="beranda.html" aria-label="Kembali ke Beranda"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></a>
           <h1 class="page-title" id="page-title">Tambah Armada</h1>
         </div>
         <button class="primary-button" id="open-add-modal" type="button">
@@ -755,6 +755,7 @@
       var fleetCount = document.getElementById('fleet-count');
       var pageNotice = document.getElementById('page-notice');
       var pageLoader = document.getElementById('page-loader');
+      var pageNavigationId = window.__anggoroSpaNavigationId;
       var modal = document.getElementById('fleet-modal');
       var form = document.getElementById('fleet-form');
       var saveButton = document.getElementById('save-fleet');
@@ -767,6 +768,10 @@
       function hidePageLoader() {
         pageLoader.classList.add('is-hidden');
         pageLoader.setAttribute('aria-hidden', 'true');
+      }
+
+      function isCurrentPage() {
+        return pageNavigationId === window.__anggoroSpaNavigationId;
       }
 
       function setAccountDisplay() {
@@ -875,6 +880,7 @@
       }
 
       function loadFleets() {
+        if (!isCurrentPage()) return;
         hidePageLoader();
         if (!token) {
           hidePageLoader();
@@ -891,6 +897,7 @@
 
         callApi('getAppSnapshot', {}, token)
           .then(function (rawSnapshot) {
+            if (!isCurrentPage()) return;
             var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = { fleets: snapshot.fleets };
@@ -899,19 +906,18 @@
               showNotice('Respons halaman armada tidak sesuai format yang diharapkan.');
               return;
             }
-            document.getElementById('back-link').href = routeUrl('beranda');
-            document.getElementById('home-link').href = routeUrl('beranda');
-            document.getElementById('user-link').href = routeUrl('tambah_user');
-            document.getElementById('orders-link').href = routeUrl('pesanan');
             hideNotice();
             fleets = result.fleets;
             renderFleets();
             hidePageLoader();
           })
           .catch(function (error) {
+            if (!isCurrentPage()) return;
             showNotice(errorMessage(error, 'Daftar armada gagal dimuat.'));
           })
-          .finally(hidePageLoader);
+          .finally(function () {
+            if (isCurrentPage()) hidePageLoader();
+          });
       }
 
       function renderFleets() {
@@ -1409,16 +1415,6 @@
           if (lower === colors[i].name.toLowerCase()) return colors[i];
         }
         return text ? { name: text, hex: colors[index % colors.length].hex, filter: colors[index % colors.length].filter } : colors[index % colors.length];
-      }
-
-      function routeUrl(page) {
-        return {
-          login: 'index.html',
-          beranda: 'beranda.html',
-          tambah_armada: 'tambah_armada.html',
-          tambah_user: 'tambah_user.html',
-          pesanan: 'pesanan.html'
-        }[page] || 'index.html';
       }
 
       function setFormBusy(busy) {

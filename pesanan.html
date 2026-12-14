@@ -366,6 +366,11 @@
       var toastTimer;
       var toast = document.getElementById('toast');
       var notice = document.getElementById('page-notice');
+      var pageNavigationId = window.__anggoroSpaNavigationId;
+
+      function isCurrentPage() {
+        return pageNavigationId === window.__anggoroSpaNavigationId;
+      }
 
       setAccountDisplay();
       updateMonthLabels();
@@ -373,6 +378,7 @@
       loadBookings();
 
       function loadBookings() {
+        if (!isCurrentPage()) return;
         var token;
         try {
           token = sessionStorage.getItem('anggoro.session');
@@ -397,6 +403,7 @@
 
         callApi('getAppSnapshot', {}, token)
           .then(function (rawSnapshot) {
+            if (!isCurrentPage()) return;
             var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = {
@@ -408,28 +415,14 @@
             }
             orders = result.bookings;
             fleets = result.fleets;
-            ['beranda', 'tambah_armada', 'tambah_user', 'pesanan'].forEach(function (page) {
-              document.getElementById(page === 'beranda' ? 'home-link' :
-                page === 'tambah_armada' ? 'armada-link' :
-                page === 'tambah_user' ? 'user-link' : 'orders-link').href = routeUrl(page);
-            });
             hideNotice();
             renderPage();
           })
           .catch(function (error) {
+            if (!isCurrentPage()) return;
             showNotice(error && error.message ? error.message : 'Daftar pesanan gagal dimuat.', true);
             renderEmpty('Data pesanan gagal dimuat.');
-          })
-          .finally(hidePageLoader);
-      }
-
-      function routeUrl(page) {
-        return {
-          beranda: 'beranda.html',
-          tambah_armada: 'tambah_armada.html',
-          tambah_user: 'tambah_user.html',
-          pesanan: 'pesanan.html'
-        }[page] || 'index.html';
+          });
       }
 
       function setAccountDisplay() {

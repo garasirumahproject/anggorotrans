@@ -1191,10 +1191,6 @@
               showNotice('Data detail armada dari server tidak sesuai format yang diharapkan.');
               return;
             }
-            document.getElementById('back-link').href = routeUrl('beranda');
-            document.getElementById('home-nav').href = routeUrl('beranda');
-            document.getElementById('user-link').href = routeUrl('tambah_user');
-            document.getElementById('orders-link').href = routeUrl('pesanan');
             fleet = result.fleet;
             if (!fleet) {
               var cachedSnapshot = loadAppSnapshot();

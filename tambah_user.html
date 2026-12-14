@@ -753,6 +753,7 @@
       var userList = document.getElementById('user-list');
       var userModal = document.getElementById('user-modal');
       var pageLoader = document.getElementById('page-loader');
+      var pageNavigationId = window.__anggoroSpaNavigationId;
       var deleteModal = document.getElementById('delete-modal');
       var userForm = document.getElementById('user-form');
       var saveButton = document.getElementById('save-user');
@@ -766,6 +767,10 @@
       function hidePageLoader() {
         pageLoader.classList.add('is-hidden');
         pageLoader.setAttribute('aria-hidden', 'true');
+      }
+
+      function isCurrentPage() {
+        return pageNavigationId === window.__anggoroSpaNavigationId;
       }
 
       function hideInitialLoaderWhenReady() {
@@ -865,6 +870,7 @@
       }
 
       function loadUsers() {
+        if (!isCurrentPage()) return;
         if (!token) {
           hidePageLoader();
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.');
@@ -884,6 +890,7 @@
 
         callApi('getAppSnapshot', {}, token)
           .then(function (rawSnapshot) {
+            if (!isCurrentPage()) return;
             var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = snapshot.users;
@@ -899,13 +906,17 @@
             hideInitialLoaderWhenReady();
           })
           .catch(function (error) {
+            if (!isCurrentPage()) return;
             showNotice(errorMessage(error, 'Daftar pengguna gagal dimuat.'));
             showEmpty('Daftar pengguna tidak dapat dimuat.');
           })
-          .finally(hidePageLoader);
+          .finally(function () {
+            if (isCurrentPage()) hidePageLoader();
+          });
       }
 
       function loadPageData() {
+        if (!isCurrentPage()) return;
         hidePageLoader();
         if (!token) {
           hidePageLoader();
@@ -926,6 +937,7 @@
         }
         callApi('getAppSnapshot', {}, token)
           .then(function (rawSnapshot) {
+            if (!isCurrentPage()) return;
             var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = { users: snapshot.users, fleets: snapshot.fleets };
@@ -935,10 +947,6 @@
               showEmpty('Daftar pengguna tidak dapat dimuat.');
               return;
             }
-            document.getElementById('home-link').href = routeUrl('beranda');
-            document.getElementById('fleet-link').href = routeUrl('tambah_armada');
-            document.getElementById('back-link').href = routeUrl('beranda');
-            document.getElementById('orders-link').href = routeUrl('pesanan');
             users = result.users;
             fleets = result.fleets;
             usersReady = true;
@@ -949,11 +957,14 @@
             hidePageLoader();
           })
           .catch(function (error) {
+            if (!isCurrentPage()) return;
             fleetLoadError = errorMessage(error, 'Halaman pengguna gagal dimuat.');
             showNotice(fleetLoadError);
             showEmpty('Daftar pengguna tidak dapat dimuat.');
           })
-          .finally(hidePageLoader);
+          .finally(function () {
+            if (isCurrentPage()) hidePageLoader();
+          });
       }
 
       function renderUsers() {
@@ -1337,16 +1348,6 @@
             button.textContent = 'Ya, Hapus';
             showToast(errorMessage(error, 'Pengguna gagal dihapus.'));
           });
-      }
-
-      function routeUrl(page) {
-        return {
-          login: 'index.html',
-          beranda: 'beranda.html',
-          tambah_armada: 'tambah_armada.html',
-          tambah_user: 'tambah_user.html',
-          pesanan: 'pesanan.html'
-        }[page] || 'index.html';
       }
 
       function roleLabel(role) {

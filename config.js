@@ -78,6 +78,8 @@ function normalizeAppSnapshot(snapshot) {
     node.setAttribute("data-spa-page", "true");
   });
   const pageCache = new Map();
+  let navigationSequence = 0;
+  window.__anggoroSpaNavigationId = navigationSequence;
 
   function pageName(url) {
     try {
@@ -139,8 +141,11 @@ function normalizeAppSnapshot(snapshot) {
       window.location.href = target.href;
       return;
     }
+    const currentNavigation = ++navigationSequence;
+    window.__anggoroSpaNavigationId = currentNavigation;
     try {
       const html = await fetchPage(target.href);
+      if (currentNavigation !== navigationSequence) return;
       const parser = new DOMParser();
       const nextDocument = parser.parseFromString(html, "text/html");
       if (replaceState) history.replaceState({ spa: true }, "", target.pathname + target.search);
@@ -155,6 +160,7 @@ function normalizeAppSnapshot(snapshot) {
         window.setTimeout(prefetchNavigationPages, 100);
       }
     } catch (error) {
+      if (currentNavigation !== navigationSequence) return;
       document.querySelectorAll('.page-loader').forEach(function (loader) {
         loader.classList.add('is-hidden');
         loader.setAttribute('aria-hidden', 'true');

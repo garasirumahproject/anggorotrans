@@ -1044,6 +1044,11 @@
       var pageLoader = document.getElementById('page-loader');
       var form = document.getElementById('booking-form');
       var saveButton = document.getElementById('save-booking-button');
+      var pageNavigationId = window.__anggoroSpaNavigationId;
+
+      function isCurrentPage() {
+        return pageNavigationId === window.__anggoroSpaNavigationId;
+      }
 
       populateDepartureTimeOptions();
       setAccountDisplay();
@@ -1138,7 +1143,6 @@
       }
 
       function loadPageData() {
-        hidePageLoader();
         if (!fleetId) {
           hidePageLoader();
           showNotice('ID armada tidak ditemukan. Buka halaman detail melalui kartu armada.');
@@ -1171,6 +1175,7 @@
 
         callApi('getAppSnapshot', {}, token)
           .then(function (rawSnapshot) {
+            if (!isCurrentPage()) return;
             var snapshot = normalizeAppSnapshot(rawSnapshot);
             saveAppSnapshot(snapshot);
             var result = {
@@ -1212,9 +1217,12 @@
             hidePageLoader();
           })
           .catch(function (error) {
+            if (!isCurrentPage()) return;
             showNotice(error && error.message ? error.message : 'Detail armada gagal dimuat.');
           })
-          .finally(hidePageLoader);
+          .finally(function () {
+            if (isCurrentPage()) hidePageLoader();
+          });
       }
 
       function renderFleet() {

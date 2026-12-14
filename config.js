@@ -94,11 +94,21 @@ function normalizeAppSnapshot(snapshot) {
     const target = new URL(url, window.location.href);
     const key = target.pathname + (target.pathname.endsWith("detail_armada.html") ? "" : target.search);
     if (pageCache.has(key)) return pageCache.get(key);
-    const response = await fetch(target.href, { credentials: "same-origin", cache: "no-cache" });
-    if (!response.ok) throw new Error("Halaman gagal dimuat (HTTP " + response.status + ").");
-    const html = await response.text();
-    pageCache.set(key, html);
-    return html;
+    const request = fetch(target.href, { credentials: "same-origin" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Halaman gagal dimuat (HTTP " + response.status + ").");
+        return response.text();
+      })
+      .then(function (html) {
+        pageCache.set(key, Promise.resolve(html));
+        return html;
+      })
+      .catch(function (error) {
+        pageCache.delete(key);
+        throw error;
+      });
+    pageCache.set(key, request);
+    return request;
   }
 
   function copyPageHead(sourceDocument) {
@@ -139,6 +149,11 @@ function normalizeAppSnapshot(snapshot) {
       document.body.innerHTML = nextDocument.body.innerHTML;
       executeInlineScripts(document.body);
       window.scrollTo(0, 0);
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(prefetchNavigationPages, { timeout: 800 });
+      } else {
+        window.setTimeout(prefetchNavigationPages, 100);
+      }
     } catch (error) {
       document.querySelectorAll('.page-loader').forEach(function (loader) {
         loader.classList.add('is-hidden');

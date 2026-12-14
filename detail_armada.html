@@ -1138,6 +1138,7 @@
       }
 
       function loadPageData() {
+        hidePageLoader();
         if (!fleetId) {
           hidePageLoader();
           showNotice('ID armada tidak ditemukan. Buka halaman detail melalui kartu armada.');

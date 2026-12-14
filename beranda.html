@@ -1245,6 +1245,7 @@
       }
 
       function loadDashboard() {
+        hidePageLoader();
         var token;
         try {
           token = sessionStorage.getItem('anggoro.session');

@@ -906,6 +906,7 @@
       }
 
       function loadPageData() {
+        hidePageLoader();
         if (!token) {
           hidePageLoader();
           showNotice('Sesi login tidak ditemukan. Silakan masuk kembali.');

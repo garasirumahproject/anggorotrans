@@ -1475,10 +1475,10 @@
           return !text || /^(undefined|null)$/i.test(text) ? fallback : text;
         }
 
-        var fleetColor = safeValue(fleet && fleet.warna, 'belum diketahui');
+        var fleetName = safeValue(fleet && fleet.nama, 'belum diketahui');
         var plate = safeValue(fleet && fleet.plat, 'belum tersedia');
         var departureTime = safeValue(booking && booking.jamBerangkat, 'belum ditentukan');
-        var message = 'Halo, pengingat jadwal: Armada warna ' + fleetColor +
+        var message = 'Halo, pengingat jadwal: Armada ' + fleetName +
           ' dengan nopol ' + plate + ' besok hari ' + tomorrow.weekday +
           ' tanggal ' + tomorrow.dateLabel + ' berangkat jam ' + departureTime +
           ', mohon mempersiapkan armada dengan baik.';

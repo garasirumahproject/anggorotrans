@@ -572,6 +572,7 @@ function getSheet_(name) {
 }
 
 function readCachedRows_(name, ttl) {
+  if (name === 'Booking') migrateBookingTimesTo12Hour_();
   const cache = CacheService.getScriptCache();
   const cacheKey = 'anggoro_rows_' + name.toLowerCase();
   const cached = cache.get(cacheKey);
@@ -591,7 +592,79 @@ function invalidateDataCaches_(sheetName) {
   });
 }
 
+function migrateBookingTimesTo12Hour_() {
+  const properties = PropertiesService.getScriptProperties();
+  const migrationKey = 'BOOKING_TIME_12H_MIGRATED_V1';
+  if (properties.getProperty(migrationKey)) return;
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (properties.getProperty(migrationKey)) return;
+    const sheet = getSheet_('Booking');
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) {
+      properties.setProperty(migrationKey, 'true');
+      return;
+    }
+
+    const headers = SHEETS.Booking;
+    const timeIndex = headers.indexOf('jamBerangkat');
+    const periodIndex = headers.indexOf('periodeBerangkat');
+    if (timeIndex < 0 || periodIndex < 0) throw new Error('Kolom jam atau periode berangkat tidak ditemukan.');
+
+    const rowCount = lastRow - 1;
+    const rows = sheet.getRange(2, 1, rowCount, headers.length).getValues();
+    const times = [];
+    const periods = [];
+    let changed = false;
+    rows.forEach(function (row, index) {
+      const originalTime = row[timeIndex];
+      let rawTime = originalTime instanceof Date
+        ? Utilities.formatDate(originalTime, Session.getScriptTimeZone(), 'HH:mm')
+        : String(originalTime || '').trim();
+      const period = row[periodIndex];
+      if (!rawTime) {
+        times.push(['']);
+        periods.push([period]);
+        return;
+      }
+
+      const match = /^((?:[01]\d|2[0-3])):([0-5]\d)$/.exec(rawTime);
+      if (!match) throw new Error('Format jam pesanan pada baris ' + (index + 2) + ' tidak valid.');
+      const hour24 = Number(match[1]);
+      const normalizedTime = timeValue_(rawTime);
+      let normalizedPeriod = String(period || '').trim();
+      if (!normalizedPeriod) normalizedPeriod = periodFrom24Hour_(hour24);
+
+      if (originalTime instanceof Date || String(originalTime) !== normalizedTime || normalizedPeriod !== period) {
+        changed = true;
+      }
+      times.push([normalizedTime]);
+      periods.push([normalizedPeriod]);
+    });
+
+    if (changed) {
+      sheet.getRange(2, periodIndex + 1, rowCount, 1).setValues(periods);
+      sheet.getRange(2, timeIndex + 1, rowCount, 1).setNumberFormat('@');
+      sheet.getRange(2, timeIndex + 1, rowCount, 1).setValues(times);
+      invalidateDataCaches_('Booking');
+    }
+    properties.setProperty(migrationKey, 'true');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function periodFrom24Hour_(hour) {
+  if (hour < 11) return 'Pagi';
+  if (hour < 15) return 'Siang';
+  if (hour < 18) return 'Sore';
+  return 'Malam';
+}
+
 function readRows_(name) {
+  if (name === 'Booking') migrateBookingTimesTo12Hour_();
   const sheet = getSheet_(name);
   const headers = SHEETS[name];
   if (sheet.getLastRow() < 2) return [];
@@ -605,11 +678,12 @@ function readRows_(name) {
             return value.trim();
           }).filter(Boolean);
         } else if (values[index] instanceof Date) {
-          row[header] = Utilities.formatDate(
+          const formattedValue = Utilities.formatDate(
             values[index],
             Session.getScriptTimeZone(),
             header === 'jamBerangkat' ? 'HH:mm' : 'yyyy-MM-dd'
           );
+          row[header] = header === 'jamBerangkat' ? timeValue_(formattedValue) : formattedValue;
         } else if (header === 'telepon' && typeof values[index] === 'number') {
           row[header] = phoneFromNumericCell_(values[index]);
         } else {
@@ -652,6 +726,7 @@ function upsertRow_(name, item) {
     const row = index < 0 ? sheet.getLastRow() + 1 : index + 2;
     if (name === 'Booking') {
       sheet.getRange(row, headers.indexOf('telepon') + 1).setNumberFormat('@');
+      sheet.getRange(row, headers.indexOf('jamBerangkat') + 1).setNumberFormat('@');
     }
     sheet.getRange(row, 1, 1, headers.length).setValues([values]);
     invalidateDataCaches_(name);
@@ -762,7 +837,8 @@ function timeValue_(value) {
   if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) {
     throw new Error('Jam berangkat tidak valid.');
   }
-  return time;
+  const hour = Number(time.slice(0, 2));
+  return String(hour % 12 || 12).padStart(2, '0') + time.slice(2);
 }
 
 function phoneFromNumericCell_(value) {

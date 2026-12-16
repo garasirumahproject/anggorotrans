@@ -1532,7 +1532,7 @@
           tujuan: document.getElementById('booking-destination').value.trim(),
           tanggalMulai: document.getElementById('booking-start').value,
           tanggalSelesai: document.getElementById('booking-end').value,
-          jamBerangkat: timeToStorage(departureTimeInput, departurePeriod),
+          jamBerangkat: timeToStorage(departureTimeInput),
           periodeBerangkat: departurePeriod,
           total: total,
           dp: dp,
@@ -1867,14 +1867,11 @@
         return String(hour % 12 || 12).padStart(2, '0') + ':' + match[2];
       }
 
-      function timeToStorage(value, period) {
+      function timeToStorage(value) {
         var match = /^(\d{1,2}):([0-5]\d)$/.exec(String(value || '').trim());
         if (!match) return '';
         var hour = Number(match[1]);
         if (hour < 1 || hour > 12) return '';
-        if (period === 'Pagi') hour = hour === 12 ? 0 : hour;
-        else if (period === 'Malam') hour = hour === 12 ? 0 : hour + 12;
-        else hour = hour === 12 ? 12 : hour + 12;
         return String(hour).padStart(2, '0') + ':' + match[2];
       }
 

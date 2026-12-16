@@ -1503,10 +1503,12 @@
 
         var fleetName = safeValue(fleet && fleet.nama, 'belum diketahui');
         var plate = safeValue(fleet && fleet.plat, 'belum tersedia');
-        var departureTime = safeValue(booking && booking.jamBerangkat, 'belum ditentukan');
+        var departureTime = formatTime(booking && booking.jamBerangkat) || 'belum ditentukan';
+        var departurePeriod = safeValue(booking && booking.periodeBerangkat, '');
         var message = 'Halo, pengingat jadwal: Armada ' + fleetName +
           ' dengan nopol ' + plate + ' besok hari ' + tomorrow.weekday +
           ' tanggal ' + tomorrow.dateLabel + ' berangkat jam ' + departureTime +
+          (departurePeriod ? ' ' + departurePeriod.toUpperCase() : '') +
           ', mohon mempersiapkan armada dengan baik.';
         var customer = safeValue(booking && booking.namaPelanggan, '');
         var destination = safeValue(booking && booking.tujuan, '');

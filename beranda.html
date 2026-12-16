@@ -442,7 +442,26 @@
       font-size: 13px;
       text-align: center;
     }
-    .agenda-section { margin-top: 22px; }
+    .agenda-section {
+      --agenda-accent: #147c70;
+      --agenda-soft: #e4f5f2;
+      --agenda-border: #b7d8d2;
+      --agenda-row-alt: #f5fbfa;
+      margin-top: 22px;
+    }
+    .agenda-section.tomorrow-agenda {
+      --agenda-accent: #4338a6;
+      --agenda-soft: #eeedff;
+      --agenda-border: #cbc9e6;
+      --agenda-row-alt: #f8f7ff;
+    }
+    .agenda-heading-icon {
+      flex: 0 0 auto;
+      color: var(--agenda-accent);
+      font-size: 19px;
+    }
+    .agenda-section .section-title { color: var(--agenda-accent); }
+    .tomorrow-agenda .agenda-date-label { color: var(--agenda-accent); }
     .agenda-count {
       flex: 0 0 auto;
       display: inline-flex;
@@ -450,15 +469,15 @@
       gap: 4px;
       padding: 4px 9px;
       border-radius: 999px;
-      color: var(--ink);
-      background: var(--surface-mid);
+      color: var(--agenda-accent);
+      background: var(--agenda-soft);
       font-size: 11px;
       font-weight: 700;
       line-height: 14px;
       white-space: nowrap;
     }
     .agenda-count .material-symbols-outlined {
-      color: var(--primary);
+      color: var(--agenda-accent);
       font-size: 14px;
     }
     .agenda-date-label {
@@ -470,7 +489,7 @@
     }
     .agenda-card {
       overflow: hidden;
-      border: 1px solid rgba(15, 23, 42, .035);
+      border: 1px solid var(--agenda-border);
       border-radius: 14px;
       background: #fff;
       box-shadow: var(--shadow-card);
@@ -485,7 +504,7 @@
       min-height: 34px;
       padding: 7px 10px;
       color: var(--muted);
-      background: var(--surface-low);
+      background: var(--agenda-soft);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: .035em;
@@ -494,17 +513,24 @@
     .agenda-row {
       min-height: 84px;
       padding: 9px 10px;
+      border-left: 4px solid var(--agenda-accent);
       border-bottom: 1px solid rgba(188, 202, 192, .18);
       background: #fff;
     }
-    .agenda-row:nth-child(even) { background: rgba(242, 243, 255, .46); }
+    .agenda-row:nth-child(even) { background: var(--agenda-row-alt); }
     .agenda-row:last-child { border-bottom: 0; }
     .col-day { grid-column: span 1; text-align: center; }
     .col-renter { grid-column: span 4; min-width: 0; padding-right: 5px; }
     .col-destination { grid-column: span 4; min-width: 0; padding-right: 4px; }
     .col-departure { grid-column: span 3; text-align: right; }
     .agenda-day {
-      color: var(--primary);
+      width: 24px;
+      height: 24px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--agenda-accent);
+      background: var(--agenda-soft);
       font-size: 12px;
       font-weight: 700;
     }
@@ -922,10 +948,10 @@
         </div>
       </section>
 
-      <section class="content-section agenda-section" aria-labelledby="agenda-heading">
+      <section class="content-section agenda-section today-agenda" aria-labelledby="agenda-heading">
         <div class="section-heading">
           <div class="section-title-wrap">
-            <span class="section-marker blue" aria-hidden="true"></span>
+            <span class="material-symbols-outlined agenda-heading-icon" aria-hidden="true">calendar_today</span>
             <h2 class="section-title" id="agenda-heading">Agenda Hari ini :</h2>
           </div>
           <span class="agenda-count">
@@ -947,10 +973,10 @@
         </div>
       </section>
 
-      <section class="content-section agenda-section" aria-labelledby="tomorrow-heading">
+      <section class="content-section agenda-section tomorrow-agenda" aria-labelledby="tomorrow-heading">
         <div class="section-heading">
           <div class="section-title-wrap">
-            <span class="section-marker blue" aria-hidden="true"></span>
+            <span class="material-symbols-outlined agenda-heading-icon" aria-hidden="true">event_available</span>
             <div class="tomorrow-title-copy">
               <h2 class="section-title" id="tomorrow-heading">Agenda Besok :</h2>
               <span class="agenda-date-label" id="tomorrow-date-label"></span>

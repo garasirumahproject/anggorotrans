@@ -1437,7 +1437,7 @@
             openAgendaBooking(booking, assignedFleet, viewButton);
           });
           var reminderLink = row.querySelector('[data-send-reminder]');
-          if (reminderDate && getCurrentRole() === 'owner') {
+          if (reminderLink && reminderDate && getCurrentRole() === 'owner') {
             reminderLink.href = createReminderUrl(booking, assignedFleet, reminderDate);
             reminderLink.setAttribute('aria-label', 'Kirim pengingat WhatsApp untuk ' + (booking.namaPelanggan || 'booking'));
             reminderLink.hidden = false;

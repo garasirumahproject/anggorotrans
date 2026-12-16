@@ -151,6 +151,7 @@ function normalizeAppSnapshot(snapshot) {
       if (replaceState) history.replaceState({ spa: true }, "", target.pathname + target.search);
       else history.pushState({ spa: true }, "", target.pathname + target.search);
       copyPageHead(nextDocument);
+      document.body.style.overflow = "";
       document.body.innerHTML = nextDocument.body.innerHTML;
       executeInlineScripts(document.body);
       window.scrollTo(0, 0);

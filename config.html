@@ -73,6 +73,7 @@ function normalizeAppSnapshot(snapshot) {
 }
 
 (function installClientSideNavigation() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
   const SPA_PAGES = new Set(["beranda.html", "pesanan.html", "detail_armada.html", "tambah_armada.html", "tambah_user.html"]);
   document.head.querySelectorAll("style, link[rel=stylesheet]").forEach(function (node) {
     node.setAttribute("data-spa-page", "true");
@@ -127,7 +128,7 @@ function normalizeAppSnapshot(snapshot) {
 
   function executeInlineScripts(container) {
     Array.from(container.querySelectorAll("script")).forEach(function (oldScript) {
-      if (oldScript.src) return;
+      if (oldScript.src || oldScript.hasAttribute("data-app-config")) return;
       const script = document.createElement("script");
       script.text = oldScript.textContent || "";
       oldScript.replaceWith(script);
@@ -203,7 +204,7 @@ function normalizeAppSnapshot(snapshot) {
 
 async function callApi(action, data, token) {
   if (!API_URL || API_URL.includes("TEMPEL_URL")) {
-    throw new Error("URL Google Apps Script belum dikonfigurasi di config.js.");
+    throw new Error("URL Google Apps Script belum dikonfigurasi.");
   }
 
   token = token || "";

@@ -1,4 +1,4 @@
-const CACHE_NAME = "anggoro-trans-v3";
+const CACHE_NAME = "anggoro-trans-v4";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,6 @@ const APP_ASSETS = [
   "./detail_armada.html",
   "./tambah_armada.html",
   "./tambah_user.html",
-  "./config.js",
   "./sw.js",
   "./manifest.json",
   "./icon-192.png",
@@ -58,27 +57,6 @@ self.addEventListener("fetch", function (event) {
         .catch(function () {
           return caches.match(event.request).then(function (cached) {
             return cached || caches.match("./index.html");
-          });
-        })
-    );
-    return;
-  }
-
-  if (requestUrl.pathname.endsWith("/config.js")) {
-    event.respondWith(
-      fetch(event.request)
-        .then(function (response) {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(function (cache) {
-              cache.put(event.request, copy);
-            });
-          }
-          return response;
-        })
-        .catch(function () {
-          return caches.match(event.request).then(function (cached) {
-            return cached || Response.error();
           });
         })
     );

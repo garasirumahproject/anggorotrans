@@ -232,7 +232,7 @@
         <div class="brand">
           <div class="brand-icon" aria-hidden="true"><span class="material-symbols-outlined">directions_bus</span></div>
           <div class="brand-copy">
-            <span class="brand-name">ANGGORO TRANS</span>
+            <span class="brand-name">Pesanan</span>
             <span class="brand-location"><span class="material-symbols-outlined" aria-hidden="true">location_on</span><span>Jombang</span><span class="material-symbols-outlined" aria-hidden="true">keyboard_arrow_down</span></span>
           </div>
         </div>
@@ -453,18 +453,24 @@
           document.getElementById('matrix-container').scrollTo({ left: 0, behavior: 'smooth' });
         });
         document.getElementById('logout-button').addEventListener('click', logout);
-        document.getElementById('fleet-filters').addEventListener('click', function (event) {
-          var button = event.target.closest('[data-fleet-filter]');
-          if (!button) return;
-          selectedFleet = button.getAttribute('data-fleet-filter');
-          renderPage();
-        });
-        document.getElementById('status-filters').addEventListener('click', function (event) {
-          var button = event.target.closest('[data-status-filter]');
-          if (!button) return;
-          selectedStatus = button.getAttribute('data-status-filter');
-          renderPage();
-        });
+        var fleetFilters = document.getElementById('fleet-filters');
+        if (fleetFilters) {
+          fleetFilters.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-fleet-filter]');
+            if (!button) return;
+            selectedFleet = button.getAttribute('data-fleet-filter');
+            renderPage();
+          });
+        }
+        var statusFilters = document.getElementById('status-filters');
+        if (statusFilters) {
+          statusFilters.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-status-filter]');
+            if (!button) return;
+            selectedStatus = button.getAttribute('data-status-filter');
+            renderPage();
+          });
+        }
         document.getElementById('orders-list').addEventListener('click', function (event) {
           var button = event.target.closest('[data-view-booking]');
           if (!button) return;
@@ -509,6 +515,7 @@
 
       function renderFleetFilters() {
         var container = document.getElementById('fleet-filters');
+        if (!container) return;
         container.replaceChildren();
         var allButton = document.createElement('button');
         allButton.type = 'button';

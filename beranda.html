@@ -103,10 +103,17 @@
       flex: 0 0 36px;
       display: grid;
       place-items: center;
+      padding: 0;
+      border: 0;
       border-radius: 50%;
       color: var(--primary);
       background: rgba(0, 105, 72, .1);
+      cursor: pointer;
+      transition: background .16s ease, transform .16s ease;
     }
+    .brand-icon:hover { background: rgba(0, 105, 72, .18); }
+    .brand-icon:active { transform: scale(.95); }
+    .brand-icon:focus-visible { outline: 3px solid rgba(0, 105, 72, .3); outline-offset: 2px; }
     .brand-icon .material-symbols-outlined { font-size: 20px; }
     .brand-copy { min-width: 0; }
     .brand-name {
@@ -845,6 +852,59 @@
       .agenda-modal-backdrop { align-items: center; padding: 16px; }
       .agenda-modal-panel { max-height: 90vh; border-radius: 20px; }
     }
+    .profile-modal-backdrop {
+      position: fixed;
+      z-index: 90;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      background: rgba(15, 23, 42, .62);
+      backdrop-filter: blur(4px);
+    }
+    .profile-modal-backdrop[hidden] { display: none; }
+    .profile-modal-panel {
+      width: min(100%, 412px);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      border-radius: 24px 24px 0 0;
+      background: #fff;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, .24);
+    }
+    .profile-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .profile-modal-title { margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; }
+    .profile-modal-close {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      color: var(--ink);
+      background: var(--surface-low);
+      cursor: pointer;
+    }
+    .profile-info { display: grid; gap: 10px; margin: 14px 0; padding: 13px; border: 1px solid var(--surface-mid); border-radius: 13px; }
+    .profile-field-label { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .profile-field-value { display: block; margin-top: 2px; color: var(--ink); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+    .profile-security { padding: 13px; border-radius: 13px; background: rgba(242, 243, 255, .72); }
+    .profile-security-heading { display: flex; align-items: center; gap: 7px; color: var(--primary); font-size: 12px; font-weight: 700; }
+    .profile-security-status { margin: 9px 0; color: var(--ink); font-size: 12px; line-height: 18px; }
+    .profile-security-note { margin: 9px 0 0; color: var(--muted); font-size: 10px; line-height: 15px; }
+    .profile-credential-list { display: grid; gap: 8px; padding: 0; margin: 0 0 11px; list-style: none; }
+    .profile-credential-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px; border: 1px solid var(--surface-mid); border-radius: 10px; }
+    .profile-credential-label { min-width: 0; color: var(--ink); font-size: 10px; line-height: 15px; overflow-wrap: anywhere; }
+    .profile-credential-remove { flex: 0 0 auto; padding: 6px 8px; border: 0; border-radius: 8px; color: #b42318; background: #fff0ee; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .profile-register-button { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 42px; border: 0; border-radius: 10px; color: #fff; background: var(--primary); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .profile-register-button:disabled { opacity: .65; cursor: wait; }
+    .profile-register-button .material-symbols-outlined { font-size: 18px; }
+    @media (min-width: 520px) {
+      .profile-modal-backdrop { align-items: center; padding: 16px; }
+      .profile-modal-panel { max-height: 90vh; border-radius: 20px; }
+    }
     .page-loader {
       position: fixed;
       z-index: 1000;
@@ -897,9 +957,9 @@
     <header class="app-header">
       <div class="header-inner">
         <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
+          <button class="brand-icon" id="profile-button" type="button" aria-label="Buka detail profil" title="Detail profil">
             <span class="material-symbols-outlined">directions_bus</span>
-          </div>
+          </button>
           <div class="brand-copy">
             <span class="brand-name">Home</span>
             <span class="brand-location">
@@ -1097,6 +1157,44 @@
     </section>
   </div>
 
+  <div class="profile-modal-backdrop" id="profile-modal" hidden>
+    <section class="profile-modal-panel" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <header class="profile-modal-header">
+        <h2 class="profile-modal-title" id="profile-modal-title">Detail Profil</h2>
+        <button class="profile-modal-close" id="close-profile-modal" type="button" aria-label="Tutup detail profil">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="profile-info">
+        <div>
+          <span class="profile-field-label">Nama</span>
+          <span class="profile-field-value" id="profile-name">—</span>
+        </div>
+        <div>
+          <span class="profile-field-label">Username</span>
+          <span class="profile-field-value" id="profile-username">—</span>
+        </div>
+        <div>
+          <span class="profile-field-label">Role / Jabatan</span>
+          <span class="profile-field-value" id="profile-role">—</span>
+        </div>
+      </div>
+      <section class="profile-security" aria-labelledby="profile-security-heading">
+        <div class="profile-security-heading" id="profile-security-heading">
+          <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
+          <span>Keamanan / Biometrik HP</span>
+        </div>
+        <p class="profile-security-status" id="profile-biometric-status" aria-live="polite">Memeriksa status biometrik...</p>
+        <ul class="profile-credential-list" id="profile-credential-list"></ul>
+        <button class="profile-register-button" id="register-biometric-button" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
+          <span>Aktifkan Login Biometrik</span>
+        </button>
+        <p class="profile-security-note">Perangkat akan meminta sidik jari, Face ID, atau kunci layar. Passkey dapat disinkronkan oleh pengelola akun Google/Apple pada perangkat Anda.</p>
+      </section>
+    </section>
+  </div>
+
   <template id="fleet-card-template">
     <a class="fleet-card" data-fleet-card>
       <div class="fleet-card-top">
@@ -1176,6 +1274,10 @@
       var pageLoader = document.getElementById('page-loader');
       var pageNavigationId = window.__anggoroSpaNavigationId;
       var agendaModal = document.getElementById('agenda-booking-modal');
+      var profileModal = document.getElementById('profile-modal');
+      var profileButton = document.getElementById('profile-button');
+      var profileReturnFocus = null;
+      var profilePreviousOverflow = '';
       var activeAgendaTrigger = null;
       var toastTimer;
       var dashboardData;
@@ -1293,6 +1395,182 @@
         if (greetingTitle) greetingTitle.textContent = 'Hallo, ' + displayName;
         if (roleLabel) roleLabel.textContent = roleNames[role] || role;
         if ((role === 'driver' || role === 'kernet') && bottomNav) bottomNav.classList.add('driver-view');
+      }
+
+      function getProfileSession() {
+        try {
+          var token = sessionStorage.getItem('anggoro.session') || '';
+          var rawUser = sessionStorage.getItem('anggoro.user');
+          return { token: token, user: rawUser ? JSON.parse(rawUser) : null };
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function openProfile() {
+        var stored = getProfileSession();
+        if (!stored || !stored.user || !stored.token) {
+          showToast('Sesi profil tidak tersedia. Silakan masuk kembali.');
+          return;
+        }
+        var user = stored.user;
+        var role = String(user.role || '').toLowerCase();
+        var roleNames = { owner: 'ADMIN', dispatcher: 'DISPATCHER', driver: 'SOPIR', kernet: 'KERNET' };
+        document.getElementById('profile-name').textContent = user.nama || user.username || '—';
+        document.getElementById('profile-username').textContent = user.username || '—';
+        document.getElementById('profile-role').textContent = roleNames[role] || role.toUpperCase() || '—';
+        profileReturnFocus = profileButton;
+        profilePreviousOverflow = document.body.style.overflow;
+        profileModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        loadProfileCredentials(stored);
+        document.getElementById('close-profile-modal').focus();
+      }
+
+      function closeProfile() {
+        if (profileModal.hidden) return;
+        profileModal.hidden = true;
+        document.body.style.overflow = profilePreviousOverflow;
+        if (profileReturnFocus && profileReturnFocus.isConnected) profileReturnFocus.focus();
+        profileReturnFocus = null;
+      }
+
+      function loadProfileCredentials(stored) {
+        var status = document.getElementById('profile-biometric-status');
+        var list = document.getElementById('profile-credential-list');
+        var registerButton = document.getElementById('register-biometric-button');
+        list.replaceChildren();
+        status.textContent = 'Memeriksa status biometrik...';
+        registerButton.disabled = Boolean(stored.user.guest);
+        if (stored.user.guest) {
+          status.textContent = 'Akun tamu tidak dapat mendaftarkan login biometrik.';
+          return;
+        }
+        callApi('getWebAuthnCredential', { username: stored.user.username }, stored.token).then(function (credentials) {
+          if (!Array.isArray(credentials)) throw new Error('Daftar kredensial biometrik tidak valid.');
+          status.textContent = credentials.length
+            ? 'Sidik jari sudah aktif (' + credentials.length + ' passkey terdaftar untuk akun ini).'
+            : 'Sidik jari belum aktif di HP ini.';
+          credentials.forEach(function (credential) {
+            var item = document.createElement('li');
+            item.className = 'profile-credential-item';
+            var label = document.createElement('span');
+            label.className = 'profile-credential-label';
+            var createdAt = credential.createdAt ? ' · ' + credential.createdAt : '';
+            label.textContent = (credential.deviceLabel || 'Perangkat') + createdAt;
+            var removeButton = document.createElement('button');
+            removeButton.className = 'profile-credential-remove';
+            removeButton.type = 'button';
+            removeButton.textContent = 'Nonaktifkan';
+            removeButton.addEventListener('click', function () {
+              removeProfileCredential(stored, credential.credentialId, removeButton);
+            });
+            item.appendChild(label);
+            item.appendChild(removeButton);
+            list.appendChild(item);
+          });
+        }).catch(function (error) {
+          status.textContent = error && error.message
+            ? 'Status biometrik gagal dimuat: ' + error.message
+            : 'Status biometrik gagal dimuat.';
+        });
+      }
+
+      function removeProfileCredential(stored, credentialId, button) {
+        button.disabled = true;
+        callApi('revokeWebAuthnCredential', {
+          username: stored.user.username,
+          credentialId: credentialId
+        }, stored.token).then(function () {
+          showToast('Passkey berhasil dinonaktifkan.');
+          loadProfileCredentials(stored);
+        }).catch(function (error) {
+          button.disabled = false;
+          showToast(error && error.message ? error.message : 'Passkey gagal dinonaktifkan.');
+        });
+      }
+
+      function registerBiometric() {
+        var stored = getProfileSession();
+        var button = document.getElementById('register-biometric-button');
+        if (!stored || !stored.user || !stored.token || stored.user.guest) {
+          showToast('Sesi akun tidak tersedia. Silakan masuk kembali.');
+          return;
+        }
+        if (!window.isSecureContext) {
+          showToast('Pendaftaran biometrik hanya dapat dilakukan melalui koneksi HTTPS yang aman.');
+          return;
+        }
+        if (!navigator.credentials || !window.PublicKeyCredential) {
+          showToast('Browser atau HP ini belum mendukung WebAuthn / Passkey.');
+          return;
+        }
+        button.disabled = true;
+        callApi('generateWebAuthnRegistrationOptions', {}, stored.token).then(function (result) {
+          var publicKey = result && result.publicKey;
+          if (!publicKey) throw new Error('Opsi pendaftaran biometrik tidak tersedia.');
+          publicKey.challenge = decodeWebAuthnBytes(publicKey.challenge);
+          publicKey.user.id = decodeWebAuthnBytes(publicKey.user.id);
+          publicKey.excludeCredentials = (publicKey.excludeCredentials || []).map(function (item) {
+            return { id: decodeWebAuthnBytes(item.id), type: item.type };
+          });
+          return navigator.credentials.create({ publicKey: publicKey });
+        }).then(function (credential) {
+          return callApi('saveWebAuthnCredential', {
+            credential: serializeWebAuthnCredential(credential),
+            deviceLabel: navigator.userAgent.slice(0, 120)
+          }, stored.token);
+        }).then(function () {
+          showToast('Login biometrik berhasil diaktifkan.');
+          loadProfileCredentials(stored);
+        }).catch(function (error) {
+          var message = webAuthnProfileError(error);
+          document.getElementById('profile-biometric-status').textContent = message;
+          showToast(message);
+        }).finally(function () {
+          button.disabled = false;
+        });
+      }
+
+      function decodeWebAuthnBytes(value) {
+        var base64 = String(value).replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        var binary = window.atob(base64);
+        var bytes = new Uint8Array(binary.length);
+        for (var index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+        return bytes;
+      }
+
+      function encodeWebAuthnBytes(value) {
+        var bytes = new Uint8Array(value);
+        var binary = '';
+        for (var index = 0; index < bytes.length; index++) binary += String.fromCharCode(bytes[index]);
+        return window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function serializeWebAuthnCredential(credential) {
+        return {
+          id: credential.id,
+          rawId: encodeWebAuthnBytes(credential.rawId),
+          type: credential.type,
+          response: {
+            clientDataJSON: encodeWebAuthnBytes(credential.response.clientDataJSON),
+            attestationObject: encodeWebAuthnBytes(credential.response.attestationObject)
+          }
+        };
+      }
+
+      function webAuthnProfileError(error) {
+        if (error && (error.name === 'NotAllowedError' || error.name === 'AbortError')) {
+          return 'Pendaftaran biometrik dibatalkan atau tidak diselesaikan.';
+        }
+        if (error && error.name === 'NotSupportedError') {
+          return 'HP ini belum memiliki autentikator biometrik / passkey yang kompatibel.';
+        }
+        if (error && error.name === 'SecurityError') {
+          return 'Origin aplikasi tidak cocok atau koneksi tidak aman. Buka aplikasi melalui HTTPS.';
+        }
+        return error && error.message ? error.message : 'Pendaftaran biometrik gagal. Silakan coba lagi.';
       }
 
       function applyAppSnapshot(snapshot) {
@@ -1636,6 +1914,15 @@
 
       function bindNavigation() {
         document.getElementById('logout-button').addEventListener('click', logout);
+        profileButton.addEventListener('click', openProfile);
+        document.getElementById('close-profile-modal').addEventListener('click', closeProfile);
+        document.getElementById('register-biometric-button').addEventListener('click', registerBiometric);
+        profileModal.addEventListener('click', function (event) {
+          if (event.target === profileModal) closeProfile();
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') closeProfile();
+        });
         document.querySelectorAll('[data-coming-soon]').forEach(function (button) {
           button.addEventListener('click', function () {
             showToast('Halaman ' + button.getAttribute('data-coming-soon') + ' akan dibuat pada tahap berikutnya.');

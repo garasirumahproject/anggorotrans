@@ -45,6 +45,11 @@
     .submit-button:active{transform:scale(.99);background:#005137}
     .submit-button:disabled{opacity:.7;cursor:wait}
     .submit-button .material-symbols-outlined{font-size:20px}
+    .biometric-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:0;border:1px solid rgba(37,99,235,.22);border-radius:12px;background:#eff6ff;color:#1d4ed8;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s}
+    .biometric-button:hover{background:#dbeafe}
+    .biometric-button:active{transform:scale(.99)}
+    .biometric-button:disabled{opacity:.7;cursor:wait}
+    .biometric-button .material-symbols-outlined{font-size:20px;color:#2563eb}
     .kernet-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:1px solid rgba(0,105,72,.25);border-radius:12px;background:#fff;color:#006948;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s}
     .kernet-button:hover{background:#f2f3ff}
     .kernet-button:active{transform:scale(.99)}
@@ -90,10 +95,19 @@
             </div>
           </div>
 
+          <label class="remember" for="remember">
+            <input id="remember" type="checkbox" checked>
+            <span>Ingat Saya</span>
+          </label>
+
           <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
           <button class="submit-button" id="submit-button" type="submit">
             <span id="submit-label">Masuk</span>
             <span class="material-symbols-outlined" id="submit-icon">arrow_forward</span>
+          </button>
+          <button class="biometric-button" id="biometric-button" type="button">
+            <span class="material-symbols-outlined" aria-hidden="true">fingerprint</span>
+            <span id="biometric-label">Masuk dengan Sidik Jari</span>
           </button>
           <button class="kernet-button" id="kernet-button" type="button">
             <span>Masuk Kernet</span>
@@ -135,6 +149,8 @@
       var submitButton = document.getElementById('submit-button');
       var submitLabel = document.getElementById('submit-label');
       var submitIcon = document.getElementById('submit-icon');
+      var biometricButton = document.getElementById('biometric-button');
+      var biometricLabel = document.getElementById('biometric-label');
       var kernetButton = document.getElementById('kernet-button');
       var installButton = document.getElementById('install-button');
       var message = document.getElementById('form-message');
@@ -191,9 +207,11 @@
 
       function setBusy(busy) {
         submitButton.disabled = busy;
+        biometricButton.disabled = busy;
         kernetButton.disabled = busy;
         submitLabel.textContent = busy ? 'Memverifikasi Akses...' : 'Masuk';
         submitIcon.textContent = busy ? 'progress_activity' : 'arrow_forward';
+        biometricLabel.textContent = busy ? 'Memverifikasi Sidik Jari...' : 'Masuk dengan Sidik Jari';
       }
 
       form.addEventListener('submit', function (event) {
@@ -204,6 +222,52 @@
       kernetButton.addEventListener('click', function () {
         startLogin('kernet');
       });
+
+      biometricButton.addEventListener('click', startBiometricLogin);
+
+      function startBiometricLogin() {
+        var cleanUsername = username.value.trim();
+        if (!cleanUsername) {
+          showMessage('Masukkan Username terlebih dahulu', true);
+          username.focus();
+          return;
+        }
+        if (!window.isSecureContext) {
+          showMessage('Login biometrik hanya dapat digunakan melalui koneksi HTTPS yang aman.', true);
+          return;
+        }
+        if (!navigator.credentials || !window.PublicKeyCredential) {
+          showMessage('Browser atau HP ini belum mendukung WebAuthn / Passkey. Silakan login dengan password.', true);
+          return;
+        }
+
+        message.className = 'form-message';
+        setBusy(true);
+        callApi('generateChallenge', { username: cleanUsername }, '').then(function (result) {
+          if (!result || !result.registered || !result.publicKey) {
+            throw new Error('Sidik jari belum terdaftar untuk akun ini di perangkat ini. Silakan login dengan password dulu, lalu aktifkan lewat menu profil.');
+          }
+          var publicKey = result.publicKey;
+          publicKey.challenge = base64UrlToBytes(publicKey.challenge);
+          publicKey.allowCredentials = (publicKey.allowCredentials || []).map(function (item) {
+            return { id: base64UrlToBytes(item.id), type: item.type };
+          });
+          return navigator.credentials.get({ publicKey: publicKey }).then(function (credential) {
+            return callApi('verifyWebAuthnLogin', {
+              username: cleanUsername,
+              credential: serializeCredential(credential, false)
+            }, '');
+          });
+        }).then(function (result) {
+          if (!result || !result.token || !result.user) {
+            throw new Error('Server tidak mengembalikan sesi login yang valid.');
+          }
+          completeLogin(result, '');
+        }).catch(function (error) {
+          showMessage(webAuthnErrorMessage(error), true);
+          setBusy(false);
+        });
+      }
 
       function startLogin(loginMode) {
         if (loginMode !== 'kernet' && !form.reportValidity()) return;
@@ -221,26 +285,80 @@
             ''
           );
         }).then(function (result) {
-            try {
-              if (result && result.token) sessionStorage.setItem('anggoro.session', result.token);
-              if (result && result.user) sessionStorage.setItem('anggoro.user', JSON.stringify(result.user));
-              if (loginMode !== 'kernet') {
-                if (remember.checked) localStorage.setItem('anggoro.username', username.value.trim());
-                else localStorage.removeItem('anggoro.username');
-              }
-            } catch (error) {
-              showMessage('Login berhasil, tetapi sesi tidak dapat disimpan di browser ini.', true);
-              setBusy(false);
-              return;
-            }
-            submitLabel.textContent = 'Membuka Beranda...';
-            submitIcon.textContent = 'progress_activity';
-            window.location.href = 'beranda.html';
-          }).catch(function (error) {
+          completeLogin(result, loginMode);
+        }).catch(function (error) {
             showMessage(error && error.message ? error.message :
               (loginMode === 'kernet' ? 'Akses Kernet gagal dibuka.' : 'Login gagal. Periksa kembali username dan password.'), true);
             setBusy(false);
           });
+      }
+
+      function completeLogin(result, loginMode) {
+        try {
+          if (result && result.token) sessionStorage.setItem('anggoro.session', result.token);
+          if (result && result.user) sessionStorage.setItem('anggoro.user', JSON.stringify(result.user));
+          if (loginMode !== 'kernet') {
+            if (remember.checked) localStorage.setItem('anggoro.username', username.value.trim());
+            else localStorage.removeItem('anggoro.username');
+          }
+        } catch (error) {
+          showMessage('Login berhasil, tetapi sesi tidak dapat disimpan di browser ini.', true);
+          setBusy(false);
+          return;
+        }
+        submitLabel.textContent = 'Membuka Beranda...';
+        submitIcon.textContent = 'progress_activity';
+        window.location.href = 'beranda.html';
+      }
+
+      function serializeCredential(credential, includeAttestation) {
+        var response = {
+          clientDataJSON: bytesToBase64Url(credential.response.clientDataJSON)
+        };
+        if (includeAttestation) {
+          response.attestationObject = bytesToBase64Url(credential.response.attestationObject);
+        } else {
+          response.authenticatorData = bytesToBase64Url(credential.response.authenticatorData);
+          response.signature = bytesToBase64Url(credential.response.signature);
+          response.userHandle = credential.response.userHandle
+            ? bytesToBase64Url(credential.response.userHandle) : null;
+        }
+        return {
+          id: credential.id,
+          rawId: bytesToBase64Url(credential.rawId),
+          type: credential.type,
+          response: response
+        };
+      }
+
+      function base64UrlToBytes(value) {
+        var base64 = String(value).replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        var binary = window.atob(base64);
+        var bytes = new Uint8Array(binary.length);
+        for (var index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+        return bytes;
+      }
+
+      function bytesToBase64Url(value) {
+        var bytes = new Uint8Array(value);
+        var binary = '';
+        for (var index = 0; index < bytes.length; index++) binary += String.fromCharCode(bytes[index]);
+        return window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function webAuthnErrorMessage(error) {
+        if (error && (error.name === 'NotAllowedError' || error.name === 'AbortError')) {
+          return 'Permintaan sidik jari dibatalkan atau tidak diselesaikan. Silakan coba lagi.';
+        }
+        if (error && error.name === 'NotSupportedError') {
+          return 'HP ini belum memiliki autentikator biometrik / passkey yang kompatibel.';
+        }
+        if (error && error.name === 'SecurityError') {
+          return 'Origin aplikasi tidak cocok atau koneksi tidak aman. Buka aplikasi melalui HTTPS.';
+        }
+        if (error && error.message) return error.message;
+        return 'Login biometrik gagal. Silakan coba lagi atau masuk dengan password.';
       }
     })();
   </script>

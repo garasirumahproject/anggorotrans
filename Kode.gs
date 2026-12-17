@@ -1,7 +1,8 @@
 const SHEETS = {
   Armada: ['id', 'nama', 'plat', 'model', 'kapasitas', 'status', 'warna', 'catatan', 'fotoId', 'fasilitas', 'jenisArmada'],
   Booking: ['id', 'namaPelanggan', 'telepon', 'tujuan', 'tanggalMulai', 'tanggalSelesai', 'armadaId', 'total', 'dp', 'status', 'catatan', 'jamBerangkat', 'periodeBerangkat'],
-  Pengguna: ['id', 'nama', 'username', 'role', 'passwordHash', 'salt', 'aktif', 'fleetIds']
+  Pengguna: ['id', 'nama', 'username', 'role', 'passwordHash', 'salt', 'aktif', 'fleetIds'],
+  DB_WEBAUTHN: ['username', 'role', 'credential_id', 'public_key', 'device_label', 'created_at']
 };
 
 function doGet(e) {
@@ -49,6 +50,21 @@ function handleApiRequest_(action, params, allowWrite) {
       loginUser: function (p) {
         const data = apiData_(p);
         return loginUser(data.username, data.password, data.loginMode);
+      },
+      generateChallenge: function (p) { return generateChallenge(apiData_(p).username); },
+      verifyWebAuthnLogin: function (p) { return verifyWebAuthnLogin(apiData_(p)); },
+      getWebAuthnCredential: function (p) {
+        return getWebAuthnCredential(apiData_(p).username, apiToken_(p));
+      },
+      generateWebAuthnRegistrationOptions: function (p) {
+        return generateWebAuthnRegistrationOptions(apiToken_(p));
+      },
+      saveWebAuthnCredential: function (p) {
+        return saveWebAuthnCredential(apiData_(p), apiToken_(p));
+      },
+      revokeWebAuthnCredential: function (p) {
+        const data = apiData_(p);
+        return revokeWebAuthnCredential(data.username, data.credentialId, apiToken_(p));
       },
       loginKernetGuest: function () { return loginKernetGuest(); },
       logoutUser: function (p) { return logoutUser(apiToken_(p)); },
@@ -155,9 +171,6 @@ function loginUser(username, password, loginMode) {
   }
   if (loginMode === 'kernet' && user.role !== 'kernet') {
     throw new Error('Akun ini bukan akun Kernet.');
-  }
-  if (loginMode !== 'kernet' && user.role === 'kernet') {
-    throw new Error('Akun Kernet harus masuk melalui tombol Masuk Kernet.');
   }
   const session = createSession_(user);
   session.webAppUrl = getWebAppUrl();

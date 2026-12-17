@@ -197,15 +197,17 @@
         message.className = 'form-message';
         setBusy(true);
 
-        callApi(
-          loginMode === 'kernet' ? 'loginKernetGuest' : 'loginUser',
-          loginMode === 'kernet' ? {} : {
-            username: username.value.trim(),
-            password: password.value,
-            loginMode: loginMode
-          },
-          ''
-        ).then(function (result) {
+        Promise.resolve().then(function () {
+          return callApi(
+            loginMode === 'kernet' ? 'loginKernetGuest' : 'loginUser',
+            loginMode === 'kernet' ? {} : {
+              username: username.value.trim(),
+              password: password.value,
+              loginMode: loginMode
+            },
+            ''
+          );
+        }).then(function (result) {
             try {
               if (result && result.token) sessionStorage.setItem('anggoro.session', result.token);
               if (result && result.user) sessionStorage.setItem('anggoro.user', JSON.stringify(result.user));

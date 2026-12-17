@@ -209,17 +209,28 @@ async function callApi(action, data, token) {
 
   token = token || "";
   data = data || {};
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action, token, data })
-  });
-
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(function () { controller.abort(); }, 20000);
+  let response;
   let result;
   try {
+    response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, token, data }),
+      signal: controller.signal
+    });
     result = await response.json();
   } catch (error) {
+    if (error && error.name === "AbortError") {
+      throw new Error("Server terlalu lama merespons. Periksa koneksi internet, lalu coba lagi.");
+    }
+    if (error instanceof TypeError) {
+      throw new Error("Tidak dapat terhubung ke server. Periksa koneksi internet, lalu coba lagi.");
+    }
     throw new Error("Respons API bukan JSON yang valid.");
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 
   if (!response.ok) {

@@ -1287,9 +1287,12 @@
         var displayName = storedUser.nama || storedUser.username || 'Admin';
         var role = String(storedUser.role || 'owner').toLowerCase();
         var roleNames = { owner: 'Admin', dispatcher: 'Dispatcher', driver: 'Driver', kernet: 'Kernet' };
-        document.getElementById('greeting-title').textContent = 'Hallo, ' + displayName;
-        document.getElementById('role-label').textContent = roleNames[role] || role;
-        if (role === 'driver' || role === 'kernet') document.getElementById('bottom-nav').classList.add('driver-view');
+        var greetingTitle = document.getElementById('greeting-title');
+        var roleLabel = document.getElementById('role-label');
+        var bottomNav = document.getElementById('bottom-nav');
+        if (greetingTitle) greetingTitle.textContent = 'Hallo, ' + displayName;
+        if (roleLabel) roleLabel.textContent = roleNames[role] || role;
+        if ((role === 'driver' || role === 'kernet') && bottomNav) bottomNav.classList.add('driver-view');
       }
 
       function applyAppSnapshot(snapshot) {

@@ -385,12 +385,14 @@ function webauthnVerifyEcdsa_(message, derSignature, encodedX, encodedY) {
     p: BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'),
     n: BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'),
     a: BigInt('0xffffffff00000001000000000000000000000000fffffffffffffffffffffffc'),
+    b: BigInt('0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b'),
     gx: BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'),
     gy: BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')
   };
+  const zero = BigInt(0);
   const signature = webauthnParseDerSignature_(derSignature);
-  if (signature.r <= 0n || signature.r >= curve.n ||
-      signature.s <= 0n || signature.s >= curve.n) return false;
+  if (signature.r <= zero || signature.r >= curve.n ||
+      signature.s <= zero || signature.s >= curve.n) return false;
   const xBytes = webauthnDecodeBase64Url_(encodedX);
   const yBytes = webauthnDecodeBase64Url_(encodedY);
   if (xBytes.length !== 32 || yBytes.length !== 32) return false;
@@ -400,8 +402,8 @@ function webauthnVerifyEcdsa_(message, derSignature, encodedX, encodedY) {
   };
   if (publicKey.x >= curve.p || publicKey.y >= curve.p ||
       webauthnMod_(publicKey.y * publicKey.y -
-        (publicKey.x * publicKey.x * publicKey.x + curve.a * publicKey.x + 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn),
-      curve.p) !== 0n) return false;
+        (publicKey.x * publicKey.x * publicKey.x + curve.a * publicKey.x + curve.b),
+      curve.p) !== zero) return false;
 
   const z = webauthnBytesToBigInt_(webauthnSha256_(message));
   const inverseS = webauthnModInverse_(signature.s, curve.n);
@@ -438,10 +440,12 @@ function webauthnScalarMultiply_(scalar, point, curve) {
   let result = null;
   let addend = point;
   let value = scalar;
-  while (value > 0n) {
-    if (value & 1n) result = webauthnPointAdd_(result, addend, curve);
+  const zero = BigInt(0);
+  const one = BigInt(1);
+  while (value > zero) {
+    if (value & one) result = webauthnPointAdd_(result, addend, curve);
     addend = webauthnPointAdd_(addend, addend, curve);
-    value >>= 1n;
+    value >>= one;
   }
   return result;
 }
@@ -449,10 +453,13 @@ function webauthnScalarMultiply_(scalar, point, curve) {
 function webauthnPointAdd_(left, right, curve) {
   if (left === null) return right;
   if (right === null) return left;
-  if (left.x === right.x && webauthnMod_(left.y + right.y, curve.p) === 0n) return null;
+  const zero = BigInt(0);
+  const two = BigInt(2);
+  const three = BigInt(3);
+  if (left.x === right.x && webauthnMod_(left.y + right.y, curve.p) === zero) return null;
   const slope = left.x === right.x && left.y === right.y
-    ? webauthnMod_((3n * left.x * left.x + curve.a) *
-      webauthnModInverse_(2n * left.y, curve.p), curve.p)
+    ? webauthnMod_((three * left.x * left.x + curve.a) *
+      webauthnModInverse_(two * left.y, curve.p), curve.p)
     : webauthnMod_((right.y - left.y) *
       webauthnModInverse_(right.x - left.x, curve.p), curve.p);
   const x = webauthnMod_(slope * slope - left.x - right.x, curve.p);
@@ -461,12 +468,14 @@ function webauthnPointAdd_(left, right, curve) {
 }
 
 function webauthnModInverse_(value, modulus) {
+  const zero = BigInt(0);
+  const one = BigInt(1);
   let low = webauthnMod_(value, modulus);
-  if (low === 0n) throw new Error('Tidak dapat menghitung invers modular.');
+  if (low === zero) throw new Error('Tidak dapat menghitung invers modular.');
   let high = modulus;
-  let lowCoefficient = 1n;
-  let highCoefficient = 0n;
-  while (low > 1n) {
+  let lowCoefficient = one;
+  let highCoefficient = zero;
+  while (low > one) {
     const ratio = high / low;
     const next = high - ratio * low;
     high = low;
@@ -479,13 +488,15 @@ function webauthnModInverse_(value, modulus) {
 }
 
 function webauthnMod_(value, modulus) {
+  const zero = BigInt(0);
   const result = value % modulus;
-  return result < 0n ? result + modulus : result;
+  return result < zero ? result + modulus : result;
 }
 
 function webauthnBytesToBigInt_(bytes) {
-  let value = 0n;
-  bytes.forEach(function (byte) { value = (value << 8n) | BigInt(byte & 255); });
+  let value = BigInt(0);
+  const eight = BigInt(8);
+  bytes.forEach(function (byte) { value = (value << eight) | BigInt(byte & 255); });
   return value;
 }
 

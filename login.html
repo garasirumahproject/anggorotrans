@@ -112,7 +112,20 @@
     </div>
   </main>
 
-  <script data-app-config><?!= include('config'); ?></script>
+  <script type="text/plain" data-app-config><?!= include('config'); ?></script>
+  <script>
+    (function () {
+      if (typeof callApi === 'function') return;
+      var configCode = document.querySelector('[data-app-config]').textContent.trim();
+      if (configCode.indexOf('<?!=') === 0) {
+        document.write('<script src="./config.js"><\/script>');
+        return;
+      }
+      var configScript = document.createElement('script');
+      configScript.textContent = configCode;
+      document.head.appendChild(configScript);
+    })();
+  </script>
   <script>
     (function () {
       var form = document.getElementById('login-form');

@@ -1,8 +1,9 @@
-const CACHE_NAME = "anggoro-trans-v4";
+const CACHE_NAME = "anggoro-trans-v5";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./login.html",
+  "./config.js",
   "./beranda.html",
   "./pesanan.html",
   "./detail_armada.html",
